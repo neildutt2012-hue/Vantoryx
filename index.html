@@ -176,14 +176,36 @@ main h1:not(.hero h1)::before{content:"✦ ";font-size:.55em;color:var(--blue);v
 button.mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:16px;padding:10px 16px}button.mode span{font-weight:400;font-size:13px;opacity:.85}
 body.senior main,body.senior claude-header,body.senior dialog{zoom:1.22}body.senior nav a,body.senior .more{font-size:17px}
 body.senior .mut{color:var(--fg);opacity:.85}body.senior .panel{background:var(--panel)}body.senior .xp,body.senior #nova{display:none}body.senior .panel:hover{transform:none}
+
+/* Vantoryx membership preview */
+.membership-hero{background:linear-gradient(125deg,#101b4d,#39227a 58%,#176a83);border:1px solid #9b8cff66;box-shadow:0 18px 55px #34217a55;color:#fff}
+.membership-hero h1{margin:0 0 10px;font-size:clamp(30px,5vw,48px)}
+.plan-card{position:relative;display:flex;flex-direction:column;gap:10px;min-height:100%;}
+.plan-card.featured{border-color:#9b6bff;box-shadow:0 0 0 1px #9b6bff55,0 18px 48px #5630a533}
+.plan-card .plan-name{font:700 12px Sora,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.plan-card .plan-price{font:700 clamp(28px,5vw,38px) Sora,system-ui,sans-serif;letter-spacing:-.04em}
+.plan-card ul{padding-left:19px;margin:4px 0 12px;color:var(--mut)}
+.plan-card li{margin:7px 0}
+.plan-card .plan-action{margin-top:auto;width:100%}
+.plan-badge{display:inline-flex;align-self:flex-start;border:1px solid #a88cff88;border-radius:99px;padding:4px 10px;font-size:11px;color:var(--cyan)}
+.membership-note{border:1px solid var(--line);border-radius:14px;padding:14px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.feature-list>div{border:1px solid var(--line);border-radius:14px;padding:13px}
+@media(max-width:700px){.plan-card{min-height:0}.membership-hero{padding:24px 18px}}
+
+main,.now,.panel{overflow-wrap:anywhere}.head>*,.row>*{min-width:0}
+.skip-link{position:absolute;left:-999px;top:8px;z-index:60;background:var(--panel);color:var(--fg);padding:8px 14px;border-radius:99px}.skip-link:focus{left:8px}
+#gate .note{font-size:13px;margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 18%,transparent)}
+#gate .filebtn{font-size:13px}
 </style>
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="app">
-<nav id="nav"><div class="logo">VANTORYX</div><div class="tag">YOUR WORLD. ORGANIZED.</div></nav>
+<a class="skip-link" href="#main">Skip to content</a>
+<nav id="nav" aria-label="Sections"><div class="logo">VANTORYX</div><div class="tag">YOUR WORLD. ORGANIZED.</div></nav>
 <div style="min-width:0">
 <claude-header><input type="search" id="q" placeholder="Search everything" aria-label="Search everything"><button id="mode"></button><button id="bell"></button><button id="sound"></button><button class="primary" id="add">+ Add</button></claude-header>
-<main id="main"><p class="mut">Loading your data…</p></main>
+<main id="main" tabindex="-1"><p class="mut">Loading your data…</p></main>
 <div id="status" role="status"></div>
 </div>
 </div>
@@ -205,7 +227,7 @@ const prefs=()=>Object.assign({mode:'auto',accent:'#9b6bff',cur:'CAD',name:''},i
 const money=c=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:prefs().cur}).format(c/100)}catch{return (c/100).toFixed(2)}};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function say(t){$('status').textContent=t}
-function fail(e){say('That change was not saved ('+(e&&(e.code||e.message)||'unknown error')+'). Please try again.')}
+function fail(e){const m='That change was NOT saved ('+(e&&(e.code||e.message)||'unknown error')+'). Storage may be full or blocked. Export a backup from Settings.';say(m);toast(m)}
 
 /* storage: private per-person database when available, this browser otherwise */
 function localStore(){const KEY='vantoryx';try{items=new Map(Object.entries(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch{}
@@ -360,6 +382,53 @@ const VIEWS={
   h('section',{className:'panel'},h('h2',{},'Your data'),h('p',{className:'mut'},'A backup is a file with all your records. Importing adds them back and overwrites records that match.'),
    h('button',{onclick:exportData},'Export backup'),h('p',{},h('label',{},'Import backup',h('input',{type:'file',id:'imp',accept:'.json',onchange:importData})))))]}
 };
+
+/* Membership page: plans are previews only until a trusted server-side billing
+   and entitlement service is connected. Existing features remain unlocked. */
+VIEWS.premium=()=>{
+ const interested=!!prefs().premiumInterest;
+ const features=[
+  ['Study intelligence','Deeper study analytics, revision insights and expanded flashcard workflows.'],
+  ['Money insights','More detailed spending trends, budget scenarios and savings projections.'],
+  ['Automation','More workflow rules, reusable routines and recovery controls.'],
+  ['Personal workspace','Custom dashboards, expanded reports and advanced organization.'],
+  ['Pro analytics','Advanced DataForge analysis, richer exports and project insights.'],
+  ['Customization','More themes, layouts and personal workspace controls.']
+ ];
+ const plan=(name,price,desc,items,featured,cta)=>h('section',{className:'panel plan-card'+(featured?' featured':'')},
+  featured?h('span',{className:'plan-badge'},'MOST CAPABLE'):null,
+  h('div',{className:'plan-name'},name),h('div',{className:'plan-price'},price),
+  h('p',{className:'mut'},desc),h('ul',{},items.map(x=>h('li',{},x))),
+  h('button',{className:'plan-action'+(featured?' primary':''),onclick:()=>{
+   const d=$('dlg');d.replaceChildren(h('form',{method:'dialog'},h('h2',{},name+' preview'),
+    h('p',{},'This membership is being designed. Checkout and paid entitlements are not connected yet, so this button will not charge you or change your account.'),
+    h('p',{className:'mut'},'Your existing Vantoryx features remain available. Membership status will only become active after a secure account and billing system is implemented.'),
+    h('button',{className:'primary'},'Got it')));d.showModal();
+  }},cta));
+ return [
+  h('section',{className:'panel membership-hero'},h('span',{className:'plan-badge'},'VANTORYX MEMBERSHIPS'),
+   h('h1',{},'More power. One organized world.'),
+   h('p',{},'Choose the level of insight, automation and control that fits the way you work.'),
+   h('p',{style:'opacity:.82'},'A clear look at what is planned for Free, Premium and Pro.'),
+   h('span',{className:'chip'},'Your current plan: FREE')),
+  h('div',{className:'grid'},
+   plan('Free','$0','The everyday essentials to get organized.',[
+    'Tasks, calendar and notes','Projects, habits and goals','Student tools and flashcards','Core finance tracking','Standard insights and customization'
+   ],false,'Current plan'),
+   plan('Premium','Coming soon','More depth for people who want to understand and improve their systems.',[
+    'Advanced study and flashcard analytics','Expanded finance insights and budget scenarios','More automation and reusable workflows','Custom dashboards and richer reports','Expanded personalization'
+   ],true,'Preview Premium'),
+   plan('Pro','Coming soon','The most advanced Vantoryx workspace.',[
+    'Everything in Premium','Advanced DataForge and reporting','Expanded workflow controls','Deeper project and performance analytics','Additional power-user customization'
+   ],false,'Preview Pro')),
+  h('section',{className:'panel'},h('h2',{},'What Premium is being built for'),
+   h('div',{className:'feature-list'},features.map(([a,b])=>h('div',{},h('b',{},a),h('p',{className:'mut'},b)))),
+   h('p',{className:'mut'},'Feature descriptions are planned capabilities, not claims that these features are already available.')),
+  h('section',{className:'membership-note'},h('div',{className:'head'},h('div',{},h('h2',{},'Launch updates'),h('p',{className:'mut'},interested?'Your interest is saved on this device.':'Save a local reminder that you are interested in membership updates.')),
+   h('button',{className:interested?'':'primary',onclick:async()=>{await save('prefs',Object.assign({},prefs(),{k:'prefs',premiumInterest:!interested}));toast(!interested?'Interest saved on this device.':'Interest removed.')}} ,interested?'Remove interest':'I’m interested'))),
+  h('p',{className:'mut'},'Transparency: Vantoryx does not currently process payments or activate paid subscriptions. Your interest setting is stored only in this browser and is not sent to a mailing list.')
+ ];
+};
 let shown='',enterT,csv=null,csvCol=0;
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
 function occurs(e,d){if(d<e.date)return false;if(d===e.date)return true;const a=new Date(e.date+'T12:00'),b=new Date(d+'T12:00');
@@ -380,7 +449,7 @@ const aimRow=x=>line(x.title,[x.pct+'%'+(x.date?' · by '+nice(x.date):''),h('di
 const hwRow=x=>{const late=!x.done&&x.due<today();return h('div',{className:'row'+(x.done?' done':'')},h('input',{type:'checkbox',checked:!!x.done,'aria-label':'Complete '+x.title,onchange:()=>{if(!x.done)party();save(idOf(x),Object.assign({},x,{done:!x.done,doneAt:x.done?'':today()}))}}),h('div',{className:'main'},h('div',{},x.title),h('div',{className:late?'warn':'mut'},(late?'Overdue · ':'')+x.subject+' · '+nice(x.due))),x.done?h('button',{onclick:()=>open('grade',null,{subject:x.subject,title:x.title})},'+ Grade'):null,edit('hw',x))};
 const examRow=x=>{const n=Math.round((new Date(x.date+'T12:00')-new Date(today()+'T12:00'))/864e5);return line(x.title,x.subject+' · '+nice(x.date),h('span',{className:'chip'},n<0?'past':n===0?'today':n+' days'),n>0?h('button',{onclick:()=>planStudy(idOf(x))},[...items.values()].some(v=>v.exam===idOf(x))?'Replan':'Plan study'):null,edit('exam',x))};
 const gradeRow=x=>line(x.subject+': '+x.title,x.score+' / '+x.total+' · weight '+x.weight,h('b',{},Math.round(x.score/x.total*100)+'%'),edit('grade',x));
-const cardRow=x=>line(x.front,x.deck+' · '+(x.back||'').slice(0,110),edit('card',x),h('button',{className:'quiet',onclick:async()=>{if(confirm('Delete this flashcard?')){await remove(idOf(x));toast('Flashcard deleted.')}}},'Delete'));
+const cardRow=x=>line(x.front,x.deck+' · '+(x.back||'').slice(0,110),edit('card',x),h('button',{className:'quiet',onclick:async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}await remove(idOf(x));toast('Flashcard deleted.')}},'Delete'));
 const journalRow=x=>line(nice(x.date)+' · '+x.mood,x.body,edit('journal',x));
 const noteRow=x=>line(x.title,[x.cat?x.cat+' · ':'',x.body.slice(0,140)],edit('note',x));
 const linkRow=x=>line(/^https?:\/\//i.test(x.url)?h('a',{href:x.url,target:'_blank',rel:'noopener noreferrer',style:'color:var(--cyan)'},x.title):x.title,x.url,edit('link',x));
@@ -416,7 +485,7 @@ function parseCSV(t){const rows=[];let row=[],v='',q=false;t=t.replace(/^﻿/,''
 function loadCSV(text,name){const r=parseCSV(text);if(r.length<2){say('That file needs a header row and at least one row of data.');return}csv={name,head:r[0],rows:r.slice(1)};const i=csv.head.findIndex((_,c)=>nums(c).length);csvCol=Math.max(0,i);shown='';render()}
 const nums=c=>{const v=csv.rows.map(r=>(r[c]||'').trim()).filter(Boolean),n=v.map(x=>Number(x.replace(/[$,%\s]/g,'')));return v.length&&n.every(Number.isFinite)?n:[]};
 const round=n=>Math.round(n*100)/100;
-function dataView(){const pick=h('input',{type:'file',id:'csv',accept:'.csv,text/csv',onchange:async e=>{const f=e.target.files[0];if(!f)return;if(f.size>2e6){say('Please use a file under 2 MB.');return}loadCSV(await f.text(),f.name)}});
+function dataView(){const pick=h('input',{type:'file',id:'csv','aria-label':'Choose a CSV file',accept:'.csv,text/csv',onchange:async e=>{const f=e.target.files[0];if(!f)return;if(f.size>2e6){say('Please use a file under 2 MB.');return}loadCSV(await f.text(),f.name)}});
  const out=[h('h1',{},'DataForge'),h('section',{className:'panel'},h('p',{className:'mut'},'Open a CSV file to inspect it. The file stays on your device and is not saved.'),pick)];
  if(!csv)return out;
  const seen=new Set(),uniq=csv.rows.filter(r=>{const k=JSON.stringify(r);return seen.has(k)?false:seen.add(k)}),dup=csv.rows.length-uniq.length,n=nums(csvCol);
@@ -472,7 +541,7 @@ function sky(){const c=$('sky'),g=c.getContext('2d'),still=matchMedia('(prefers-
   ['LYRA',.42,.84,90,[[.5,0],[.3,.35],[.65,.42],[.45,.95],[.8,1]],[[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]]]];
  const SIGNS=[...'♈♉♊♋♌♍♎♏♐♑♒♓'];
  let comets=[],prev=0,next=600;
- function frame(t){if(!still)requestAnimationFrame(frame);if(t-prev<33&&!still)return;prev=t;const w=c.width=innerWidth,ht=c.height=innerHeight,light=document.documentElement.dataset.mode==='light',big=Math.max(w,ht),k=Math.min(1,w/900+.25);
+ function frame(t){if(!still)requestAnimationFrame(frame);if(t-prev<33&&!still)return;prev=t;if(c.width!==innerWidth)c.width=innerWidth;if(c.height!==innerHeight)c.height=innerHeight;const w=innerWidth,ht=innerHeight,light=document.documentElement.dataset.mode==='light',big=Math.max(w,ht),k=Math.min(1,w/900+.25);
   const ink=a=>light?`rgba(55,48,170,${a})`:`rgba(208,220,255,${a})`;
   const base=g.createLinearGradient(0,0,w*.5,ht);(light?['#c3d4ff','#d8ccff','#e9e2ff']:['#04071c','#101a55','#2a1468']).forEach((col,i)=>base.addColorStop(i/2,col));g.fillStyle=base;g.fillRect(0,0,w,ht);
   const glow=(x,y,r,col,a)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col+a);gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
@@ -597,7 +666,7 @@ async function builtinAI(){if(!('LanguageModel' in self))return null;let state;t
   async load(){if(me.loading)return;me.loading=true;me.progress='Chrome is fetching its model…';render();
    try{const s=await LanguageModel.create(Object.assign({monitor(m){m.addEventListener('downloadprogress',e=>{me.progress=Math.round(e.loaded*100)+'%';const el=$('dl');if(el)el.textContent=me.progress})}},BUILTIN));s.destroy();me.ready=true}
    catch{me.progress='Chrome could not get its model ready. Check free space, then try again.'}me.loading=false;render()},
-  async json(prompt){const s=await LanguageModel.create(Object.assign({initialPrompts:[{role:'system',content:AI_RULES}]},BUILTIN));try{return readReply(await s.prompt(prompt.split('\nReply with JSON only')[0]))}finally{s.destroy()}}};
+  async json(prompt,o){const plain=o&&o.plain,s=await LanguageModel.create(Object.assign({initialPrompts:[{role:'system',content:plain?'Return only valid JSON. No commentary.':AI_RULES}]},BUILTIN));try{const t=await s.prompt(prompt.split('\nReply with JSON only')[0]);return plain?{answer:t}:readReply(t)}finally{s.destroy()}}};
  return me}
 async function localAI(){const own=await builtinAI();if(own)return own;if(!navigator.gpu)return null;const ad=await navigator.gpu.requestAdapter();if(!ad)return null;
  const model='Qwen2.5-1.5B-Instruct-'+(ad.features.has('shader-f16')?'q4f16_1':'q4f32_1')+'-MLC';let engine=null;
@@ -606,9 +675,9 @@ async function localAI(){const own=await builtinAI();if(own)return own;if(!navig
    try{const w=await import(WEBLLM);engine=await w.CreateMLCEngine(model,{appConfig:Object.assign({},w.prebuiltAppConfig,{cacheBackend:'indexeddb'}),initProgressCallback:p=>{me.progress=p.text;const el=$('dl');if(el)el.textContent=p.text}});me.ready=true;me.installed=true;try{localStorage.setItem('vx-ai','1')}catch{}}
    catch(e){me.progress='The download did not finish. Check your connection and free space, then try again.'}
    me.loading=false;render()},
-  async json(prompt){const body=prompt.split('\nReply with JSON only')[0];
-   const r=await engine.chat.completions.create({temperature:.3,max_tokens:500,messages:[{role:'system',content:'Answer briefly in plain words, using only the records given. Only if asked to plan or create tasks, end with lines in the form TASK: title | YYYY-MM-DD'},{role:'user',content:body}]});
-   const text=r.choices[0].message.content||'',tasks=[];const answer=text.split('\n').filter(l=>{const m=l.match(/^\W*TASK:\s*([^|]+?)\s*(?:\|\s*(\d{4}-\d\d-\d\d))?\s*$/i);if(m)tasks.push({title:m[1],due:m[2]});return!m}).join('\n').trim();
+  async json(prompt,o){const plain=o&&o.plain,body=prompt.split('\nReply with JSON only')[0];
+   const r=await engine.chat.completions.create({temperature:.3,max_tokens:(o&&o.maxTokens)||500,messages:[{role:'system',content:plain?'Return only valid JSON. No commentary.':'Answer briefly in plain words, using only the records given. Only if asked to plan or create tasks, end with lines in the form TASK: title | YYYY-MM-DD'},{role:'user',content:body}]});
+   const text=r.choices[0].message.content||'',tasks=[];if(plain)return{answer:text};const answer=text.split('\n').filter(l=>{const m=l.match(/^\W*TASK:\s*([^|]+?)\s*(?:\|\s*(\d{4}-\d\d-\d\d))?\s*$/i);if(m)tasks.push({title:m[1],due:m[2]});return!m}).join('\n').trim();
    return{answer:answer||'Here are some tasks.',tasks}}};
  return me}
 function snapshot(){const keep=['task','event','tx','budget','goal','habit','aim','hw','exam','grade','project','product','sale','invoice','holding','study','apply','note'];let out='';for(const x of items.values()){if(!keep.includes(x.k))continue;const o=Object.assign({},x);if(o.body)o.body=o.body.slice(0,200);if(o.days)o.days=[...daysOf(o)].slice(-10).join(' ');for(const k of['amount','saved','price','cost','costs'])if(typeof o[k]==='number'&&!(x.k==='invoice'))o[k]=o[k]/100;const line_=JSON.stringify(o)+'\n';if(out.length+line_.length>(ai&&ai.local?5000:24000)){out+='(more records left out)\n';break}out+=line_}return out}
@@ -644,10 +713,12 @@ async function generateFlashcards(topic,deck,level,count,status,button){
  button.disabled=true;status.textContent='Creating '+count+' flashcards…';
  try{
   const prompt='Create exactly '+count+' useful study flashcards about this topic: '+topic+'. Learner level: '+level+'. Return ONLY valid JSON in this exact shape: {"cards":[{"front":"a clear question or term","back":"a concise accurate answer"}]}. Make each card test a distinct important idea. Keep answers understandable and factual. Do not add markdown fences, commentary, or extra keys.';
-  const result=await ai.json(prompt,{cache:false});
-  let raw=String(result&&result.answer||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
-  let parsed=JSON.parse(raw);let cards=Array.isArray(parsed)?parsed:parsed.cards;
-  if(!Array.isArray(cards))throw new Error('The AI response did not contain a cards list.');
+  const result=await ai.json(prompt,{cache:false,plain:true,maxTokens:2200});
+   let cards=Array.isArray(result)?result:result&&result.cards;
+   if(!Array.isArray(cards)){const raw=String(result&&result.answer||'').replace(/```(?:json)?/gi,''),i=raw.indexOf('{'),j=raw.lastIndexOf('}'),k=raw.indexOf('['),l=raw.lastIndexOf(']');let parsed;
+    try{parsed=JSON.parse(i>=0&&j>i?raw.slice(i,j+1):raw.slice(k,l+1))}catch{throw new Error('The assistant did not return usable cards. Try again with a simpler topic.')}
+    cards=Array.isArray(parsed)?parsed:parsed&&parsed.cards}
+   if(!Array.isArray(cards))throw new Error('The AI response did not contain a cards list.');
   cards=cards.slice(0,Number(count)).map(c=>({front:String(c&&c.front||'').trim().slice(0,500),back:String(c&&c.back||'').trim().slice(0,3000)})).filter(c=>c.front&&c.back);
   if(!cards.length)throw new Error('No usable flashcards were returned. Try a more specific topic.');
   const entries=cards.map(c=>[newId(),{k:'card',deck:deck.slice(0,80),front:c.front,back:c.back,next:'',box:0,source:'generated'}]);
@@ -702,65 +773,181 @@ const reminded=new Set();
 
 /* ===== accounts (standalone copy): passwords never stored, records encrypted ===== */
 const USERS='vantoryx-users',LAST='vantoryx-last';
+let userRecordsCache=null;
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const users=()=>{try{return JSON.parse(localStorage.getItem(USERS)||'{}')}catch{return{}}};
+const users=()=>userRecordsCache||{};
+function openAccountDB(){return new Promise((ok,no)=>{const req=indexedDB.open('vantoryx-keys',2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('k'))db.createObjectStore('k');if(!db.objectStoreNames.contains('users'))db.createObjectStore('users')};req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})}
+async function loadUsers(){let fromDb=null;try{const db=await openAccountDB();fromDb=await new Promise((ok,no)=>{const tx=db.transaction('users','readonly'),r=tx.objectStore('users').get('all');r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error);tx.oncomplete=()=>db.close();tx.onerror=()=>no(tx.error)})}catch(e){console.warn('Account database read failed',e)}
+ if(fromDb&&typeof fromDb==='object'&&Object.keys(fromDb).length){userRecordsCache=fromDb;try{localStorage.setItem(USERS,JSON.stringify(fromDb))}catch{};return userRecordsCache}
+ let legacy={};try{legacy=JSON.parse(localStorage.getItem(USERS)||'{}')}catch{};userRecordsCache=legacy&&typeof legacy==='object'?legacy:{};if(Object.keys(userRecordsCache).length){try{await persistUsers(userRecordsCache)}catch(e){console.warn('Account migration could not be completed',e)}}return userRecordsCache}
+async function persistUsers(value){const snapshot=JSON.parse(JSON.stringify(value));const db=await openAccountDB();await new Promise((ok,no)=>{const tx=db.transaction('users','readwrite');tx.objectStore('users').put(snapshot,'all');tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error||new Error('Account save aborted'))});db.close();userRecordsCache=snapshot;try{localStorage.setItem(USERS,JSON.stringify(snapshot))}catch(e){console.warn('Local Storage mirror unavailable; IndexedDB copy saved',e)}return snapshot}
 const rand=n=>crypto.getRandomValues(new Uint8Array(n));
 async function deriveKey(pw,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function seal(key,map){const iv=rand(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(Object.fromEntries(map))));return{iv:b64(iv),data:b64(new Uint8Array(ct))}}
 async function unseal(key,rec){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(rec.iv)},key,unb64(rec.data));return new Map(Object.entries(JSON.parse(new TextDecoder().decode(pt))))}
 /* "stay signed in" keeps a non-exportable key in IndexedDB */
-function keyDB(mode,fn){return new Promise((ok,no)=>{const open_=indexedDB.open('vantoryx-keys',1);open_.onupgradeneeded=()=>open_.result.createObjectStore('k');open_.onerror=()=>no(open_.error);
- open_.onsuccess=()=>{const tx=open_.result.transaction('k',mode),r=fn(tx.objectStore('k'));tx.oncomplete=()=>{open_.result.close();ok(r.result)};tx.onerror=()=>no(tx.error)}})}
+function keyDB(mode,fn){return new Promise((ok,no)=>{const open_=indexedDB.open('vantoryx-keys',2);open_.onupgradeneeded=()=>{const db=open_.result;if(!db.objectStoreNames.contains('k'))db.createObjectStore('k');if(!db.objectStoreNames.contains('users'))db.createObjectStore('users')};open_.onerror=()=>no(open_.error);open_.onsuccess=()=>{const db=open_.result;const tx=db.transaction('k',mode),r=fn(tx.objectStore('k'));tx.oncomplete=()=>{db.close();ok(r.result)};tx.onerror=()=>{db.close();no(tx.error)};tx.onabort=()=>{db.close();no(tx.error||new Error('Key storage aborted'))}}})}
 const remember=v=>keyDB('readwrite',s=>v?s.put(v,'me'):s.delete('me')).catch(()=>{});
 const recall=()=>keyDB('readonly',s=>s.get('me')).catch(()=>null);
 let session=null,chain=Promise.resolve();
-function write(){const snapshot_=new Map(items);chain=chain.catch(()=>{}).then(async()=>{const all_=users(),rec=all_[session.name];if(!rec)throw new Error('account removed');Object.assign(rec,await seal(session.key,snapshot_));localStorage.setItem(USERS,JSON.stringify(all_))});return chain}
+function write(){const snapshot_=new Map(items);chain=chain.catch(()=>{}).then(async()=>{const all_=users(),rec=all_[session.name];if(!rec)throw new Error('account removed');Object.assign(rec,await seal(session.key,snapshot_));await persistUsers(all_)});return chain}
+async function probeStorage(){let ls=true,idb=true;try{localStorage.setItem('vx-probe','1');localStorage.removeItem('vx-probe')}catch{ls=false}try{(await openAccountDB()).close()}catch{idb=false}return{blocked:!ls&&!idb,framed:window.top!==window}}
+function accountFileOk(o){const ok=x=>typeof x==='string'&&x.length>0&&x.length<2e7;return o&&o.vantoryx==='account'&&typeof o.name==='string'&&/^.{1,30}$/.test(o.name)&&o.rec&&ok(o.rec.salt)&&ok(o.rec.iv)&&ok(o.rec.data)}
 async function signIn(){
+ await loadUsers();const env=await probeStorage();let notice='';
  const saved=await recall();
  if(saved&&users()[saved.name]){try{return{name:saved.name,key:saved.key,map:await unseal(saved.key,users()[saved.name])}}catch{await remember(null)}}
  return new Promise(done=>{
-  let creating=!Object.keys(users()).length;
+  let creating=!Object.keys(users()).length,cloudMode=false;
   const gate=h('div',{id:'gate'});document.body.append(gate);
-  const draw=()=>{let last_='';try{last_=localStorage.getItem(LAST)||''}catch{}
+  const drawCloud=()=>{const em=h('input',{id:'c-email',type:'email',required:true,autocomplete:'username'}),pw=h('input',{id:'c-pw',type:'password',required:true,autocomplete:'current-password'}),msg=h('p',{className:'warn',role:'alert'}),btn=h('button',{className:'primary'},'Restore my data');
+   gate.replaceChildren(h('form',{onsubmit:async e=>{e.preventDefault();msg.textContent='';btn.disabled=true;
+     try{const r=await cloudRestore(em.value,pw.value);try{localStorage.setItem(LAST,r.name)}catch{}const kept=await remember({name:r.id,key:r.key});if(!kept)setTimeout(()=>say('Could not keep you signed in on this device, so you will sign in again next time.'),900);gate.classList.add('out');setTimeout(()=>gate.remove(),700);done({name:r.id,key:r.key,map:r.map})}
+     catch(x){btn.disabled=false;msg.textContent=x.message||'Could not restore from the cloud.'}}},
+    h('div',{className:'mark'},'VANTORYX'),h('h1',{},'Restore from the cloud'),h('p',{className:'mut'},'Use the email and cloud password you chose when you turned on sync. This creates an account on this device with the same password.'),
+    h('label',{},'Email',em),h('label',{},'Cloud password',pw),msg,btn,h('button',{type:'button',className:'quiet',onclick:()=>{cloudMode=false;draw()}},'Back')))};
+  const draw=()=>{if(cloudMode)return drawCloud();const nobody=!Object.keys(users()).length;let last_='';try{last_=localStorage.getItem(LAST)||''}catch{}
    const user=h('input',{id:'g-user',required:true,maxLength:30,autocomplete:'username',value:creating?'':last_}),pw=h('input',{id:'g-pw',type:'password',required:true,minLength:creating?8:1,autocomplete:creating?'new-password':'current-password'}),
-    again=creating?h('input',{id:'g-again',type:'password',required:true,autocomplete:'new-password'}):null,stay=h('input',{id:'g-stay',type:'checkbox'}),msg=h('p',{className:'warn',role:'alert'}),btn=h('button',{className:'primary'},creating?'Create account':'Sign in');
+    again=creating?h('input',{id:'g-again',type:'password',required:true,autocomplete:'new-password'}):null,stay=h('input',{id:'g-stay',type:'checkbox',checked:true}),msg=h('p',{className:'warn',role:'alert'}),btn=h('button',{className:'primary',disabled:env.blocked},creating?'Create account':'Sign in');
    gate.replaceChildren(h('form',{onsubmit:async e=>{e.preventDefault();msg.textContent='';const name=user.value.trim(),id=name.toLowerCase(),all_=users();
       if(!name)return;if(creating&&Object.hasOwn(all_,id)){msg.textContent='That name already has an account on this device.';return}if(creating&&pw.value!==again.value){msg.textContent='The two passwords do not match.';return}
       btn.disabled=true;try{let key,map;
        if(creating){const salt=rand(16);key=await deriveKey(pw.value,salt);
         let old=null;try{old=JSON.parse(localStorage.getItem('vantoryx')||'null')}catch{}
         map=new Map(Object.entries(old||{}));if(!map.has('prefs'))map.set('prefs',{k:'prefs',name});
-        all_[id]=Object.assign({salt:b64(salt)},await seal(key,map));localStorage.setItem(USERS,JSON.stringify(all_));localStorage.removeItem('vantoryx')}
+        all_[id]=Object.assign({salt:b64(salt)},await seal(key,map));await persistUsers(all_);localStorage.removeItem('vantoryx')}
        else{const rec=Object.hasOwn(all_,id)&&all_[id];if(!rec)throw 0;key=await deriveKey(pw.value,unb64(rec.salt));map=await unseal(key,rec)}
        try{localStorage.setItem(LAST,name)}catch{}
-       await remember(stay.checked?{name:id,key}:null);gate.classList.add('out');setTimeout(()=>gate.remove(),700);done({name:id,key,map})
+       const kept=stay.checked?await remember({name:id,key}):(await remember(null),true);if(stay.checked&&!kept)setTimeout(()=>say('Could not keep you signed in on this device, so you will sign in again next time.'),900);gate.classList.add('out');setTimeout(()=>gate.remove(),700);done({name:id,key,map})
       }catch(x){btn.disabled=false;msg.textContent=creating?'Could not create the account. This browser may be blocking storage or be out of space.':'Wrong name or password.'}}},
     h('div',{className:'mark'},'VANTORYX'),h('h1',{},creating?'Create your account':'Welcome back'),
     h('label',{},'Name',user),h('label',{},creating?'Password (at least 8 characters)':'Password',pw),again?h('label',{},'Type it again',again):null,
-    h('label',{className:'check'},stay,'Stay signed in on this device'),msg,btn,
+    h('label',{className:'check'},stay,'Stay signed in on this device'),
+    env.blocked?h('p',{className:'note',role:'alert'},'This browser is blocking storage, so an account made here would vanish. Open this file in Chrome, Edge, Safari or Firefox in a normal window, not a private one or a preview.'):null,
+    !env.blocked&&env.framed?h('p',{className:'note'},'This looks like a preview window. Accounts made here may not be kept. Open the downloaded file directly in your browser.'):null,
+    !env.blocked&&nobody&&last_?h('p',{className:'note'},'No account was found on this device. You may have used another browser or cleared site data. If you saved an account file, restore it below.'):null,
+    notice?h('p',{className:'note',role:'status'},notice):null,msg,btn,
+    h('label',{className:'filebtn'},'Restore an account file',h('input',{type:'file',id:'g-restore',accept:'.json,application/json',onchange:async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+      try{if(f.size>2e7)throw 0;const o=JSON.parse(await f.text());if(!accountFileOk(o))throw 0;const all_=users(),id=o.name.toLowerCase();
+       if(Object.hasOwn(all_,id)){notice='That account is already on this device. Sign in instead.';creating=false;draw();return}
+       all_[id]=o.rec;await persistUsers(all_);try{localStorage.setItem(LAST,o.name)}catch{}creating=false;notice='Account restored. Sign in with its password.';draw()}
+      catch{msg.textContent='That is not a Vantoryx account file, or it could not be saved here.'}}})),
     creating?h('p',{className:'mut'},'Your account lives only in this browser. A forgotten password cannot be recovered.'):null,
+    h('button',{type:'button',className:'quiet',onclick:()=>{cloudMode=true;draw()}},'Restore from the cloud (new device)'),
     h('button',{type:'button',className:'quiet',onclick:()=>{creating=!creating;draw()}},creating?'I already have an account':'Create another account')));
    };draw()})}
+/* ===== cloud sync (standalone app only; the hosted page has its own private database) ===== */
+const SB_URL='https://vcbdlowplrlaadlxcqqw.supabase.co',SB_KEY='sb_publishable_9WNe8VilFD9D4IxdnEU8UA_kaxAdZXq';
+const enc_=new TextEncoder();let lastStamp=0;const stamp=()=>lastStamp=Math.max(Date.now(),lastStamp+1);
+const syncStore={load(n){try{return JSON.parse(localStorage.getItem('vx-sync-'+n)||'null')}catch{return null}},
+ save(n,s){try{localStorage.setItem('vx-sync-'+n,JSON.stringify({email:s.email,refresh:s.refresh,last:s.last,tomb:s.tomb,dirty:s.dirty}))}catch{}},
+ clear(n){try{localStorage.removeItem('vx-sync-'+n)}catch{}}};
+/* The cloud login password and the data key are both derived from what you type, with different salts.
+   The server only ever receives the derived login value and encrypted records. */
+async function cloudSecrets(email,pw){const em=String(email).trim().toLowerCase(),base=await crypto.subtle.importKey('raw',enc_.encode(pw),'PBKDF2',false,['deriveKey','deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc_.encode('vx-auth|'+em),iterations:210000,hash:'SHA-256'},base,256);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc_.encode('vx-data|'+em),iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ return{email:em,auth:b64(new Uint8Array(bits)),key}}
+async function sealRec(key,id,obj){const iv=rand(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc_.encode(id)},key,enc_.encode(JSON.stringify(obj)));return JSON.stringify({iv:b64(iv),data:b64(new Uint8Array(ct))})}
+async function openRec(key,id,str){const o=JSON.parse(str),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv),additionalData:enc_.encode(id)},key,unb64(o.data));return JSON.parse(new TextDecoder().decode(pt))}
+const sbFetch=(path,o,tok)=>fetch(SB_URL+path,Object.assign({},o,{headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{},(o&&o.headers)||{})}));
+async function sbAuth(kind,email,auth){const r=await sbFetch(kind==='login'?'/auth/v1/token?grant_type=password':'/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password:auth})});return{ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))}}
+async function sbErr(r){let j={};try{j=await r.json()}catch{}const code=r.status===401?'reauth':(r.status===404||j.code==='PGRST205'||j.code==='42P01')?'setup':'http';return Object.assign(new Error(j.message||('Cloud error '+r.status)),{code})}
+async function sbRows(tok,from){const out=[];let f=from;for(;;){const r=await sbFetch('/rest/v1/vx_records?select=id,data,u,d&u=gte.'+f+'&order=u.asc&limit=500',{},tok);if(!r.ok)throw await sbErr(r);const rows=await r.json();out.push(...rows);if(rows.length<500)break;const m=rows[rows.length-1].u;if(m===f)break;f=m}return out}
+function makeCloud(commit){
+ const C={state:'off',msg:'',at:0,email:''};let s=syncStore.load(session.name),key=null,busy=false,again=false,timer=null;
+ const persist=()=>{if(s)syncStore.save(session.name,s)};
+ const setSt=(st,m)=>{C.state=st;C.msg=m||'';C.email=s?s.email:'';if(st==='ok')C.at=Date.now();document.dispatchEvent(new Event('vx-sync'))};
+ const tk=async()=>{if(s.access&&Date.now()<s.exp-30000)return s.access;const r=await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh})});
+  if(!r.ok){if(r.status===400||r.status===401||r.status===403)throw Object.assign(new Error('Cloud sign-in expired'),{code:'reauth'});throw new Error('network')}
+  const j=await r.json();s.access=j.access_token;s.exp=Date.now()+j.expires_in*1000;s.refresh=j.refresh_token||s.refresh;persist();return s.access};
+ async function pull(){const tok=await tk(),rows=await sbRows(tok,s.last);let bad=0;const up=[],del=[];
+  for(const row of rows){const loc=items.get(row.id),lu=Math.max(loc?(loc._u||1):0,s.tomb[row.id]||0);if(row.u<=lu)continue;
+   delete s.dirty[row.id];delete s.tomb[row.id];
+   if(row.d){if(loc)del.push(row.id)}else{try{const o=await openRec(key,row.id,row.data);if(o&&typeof o==='object'){o._u=row.u;up.push([row.id,o])}else bad++}catch{bad++}}}
+  if(up.length||del.length){const m=new Map(items);up.forEach(([id,o])=>m.set(id,o));del.forEach(id=>m.delete(id));await commit(m)}
+  if(rows.length)s.last=Math.max(s.last,rows[rows.length-1].u);persist();C.bad=bad}
+ async function push(){const ids=Object.keys(s.dirty);if(!ids.length)return;const rows=[];
+  for(const id of ids){if(s.tomb[id])rows.push({id,data:'',u:s.tomb[id],d:true});else{const r=items.get(id);if(!r){delete s.dirty[id];continue}rows.push({id,data:await sealRec(key,id,r),u:r._u||1,d:false})}}
+  const tok=await tk();
+  for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100),r=await sbFetch('/rest/v1/vx_records?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(part)},tok);if(!r.ok)throw await sbErr(r);
+   for(const row of part)if(s.dirty[row.id]===row.u){delete s.dirty[row.id];if(row.d&&s.tomb[row.id]===row.u)delete s.tomb[row.id]}persist()}}
+ C.run=async()=>{if(!s||!key)return;if(busy){again=true;return}busy=true;setSt('syncing');
+  try{await pull();await push();setSt(C.bad?'ok':'ok',C.bad?C.bad+' cloud record(s) could not be read and were skipped.':'')}
+  catch(e){setSt(e.code==='reauth'?'reauth':e.code==='setup'?'setup':'offline',e.code==='reauth'?'Your cloud sign-in expired. Enter your cloud password to reconnect.':e.code==='setup'?'The cloud database is not set up yet. Run the setup SQL in your Supabase project, then press Sync now.':navigator.onLine?'Could not reach the cloud. It will try again.':'You are offline. It will sync when you are back online.')}
+  finally{busy=false;if(again){again=false;C.soon()}}};
+ C.soon=()=>{if(!s||!key)return;clearTimeout(timer);timer=setTimeout(C.run,1500)};
+ C.mark=(id,u,del)=>{if(!s)return;if(del)s.tomb[id]=u;else delete s.tomb[id];s.dirty[id]=u;persist();C.soon()};
+ C.on=()=>!!(s&&key);
+ C.init=async()=>{if(!s)return;try{key=await keyDB('readonly',st=>st.get('sync-'+session.name))}catch{}
+  if(!key){setSt('reauth','Your cloud sign-in expired. Enter your cloud password to reconnect.');return}
+  s.access=null;s.exp=0;C.run();setInterval(C.run,60000);addEventListener('focus',C.run);addEventListener('online',C.run)};
+ C.enable=async(email,pw)=>{const sec=await cloudSecrets(email,pw);let a=await sbAuth('login',sec.email,sec.auth);
+  if(!a.ok){if(a.status>=500||a.status===429)throw new Error('The cloud is busy. Try again in a minute.');
+   a=await sbAuth('signup',sec.email,sec.auth);if(!a.ok)throw new Error(a.j.msg||a.j.error_description||a.j.message||'Could not create the cloud account.');
+   if(!a.j.access_token)throw new Error('If this is a new cloud account, confirm the email Supabase just sent, then press Turn on sync again. If you already have one, that password was not right.')}
+  const first=!s;s=Object.assign(s||{tomb:{},dirty:{},last:0},{email:sec.email,refresh:a.j.refresh_token,access:a.j.access_token,exp:Date.now()+(a.j.expires_in||3600)*1000});key=sec.key;
+  await keyDB('readwrite',st=>st.put(key,'sync-'+session.name));
+  if(first)for(const[id,r]of items)s.dirty[id]=r._u||1;
+  persist();if(first){setInterval(C.run,60000);addEventListener('focus',C.run);addEventListener('online',C.run)}await C.run()};
+ C.disable=async(erase)=>{if(!s)return;let err=null;if(erase){try{const r=await sbFetch('/rest/v1/vx_records?id=not.is.null',{method:'DELETE'},await tk());if(!r.ok)err=await sbErr(r)}catch(e){err=e}if(err)throw err}
+  try{sbFetch('/auth/v1/logout',{method:'POST'},s.access)}catch{}
+  syncStore.clear(session.name);s=null;key=null;await keyDB('readwrite',st=>st.delete('sync-'+session.name)).catch(()=>{});setSt('off')};
+ C.forget=()=>{syncStore.clear(session.name);keyDB('readwrite',st=>st.delete('sync-'+session.name)).catch(()=>{})};
+ return C}
+let cloud=null;
+async function cloudRestore(email,pw){const sec=await cloudSecrets(email,pw),a=await sbAuth('login',sec.email,sec.auth);
+ if(!a.ok){if(a.status>=500||a.status===429)throw new Error('The cloud is busy. Try again in a minute.');throw new Error('No cloud account matches that email and password.')}
+ let rows;try{rows=await sbRows(a.j.access_token,0)}catch(e){throw new Error(e.code==='setup'?'The cloud database is not set up yet.':'Could not read your cloud data. Check your connection and try again.')}
+ const map=new Map();let last=0,skipped=0;for(const row of rows){last=Math.max(last,row.u);if(row.d)continue;try{const o=await openRec(sec.key,row.id,row.data);if(o&&typeof o==='object'){o._u=row.u;map.set(row.id,o)}}catch{skipped++}}
+ if(!map.size)throw new Error('That cloud account has no saved data yet. Create an account here first, then turn on sync from Account.');
+ const name=sec.email.split('@')[0].slice(0,30)||'me',id=name.toLowerCase(),all_=users();
+ if(Object.hasOwn(all_,id))throw new Error('This device already has an account named '+name+'. Sign in to it, then turn on sync from Account.');
+ if(!map.has('prefs'))map.set('prefs',{k:'prefs',name});
+ const salt=rand(16),key=await deriveKey(pw,salt);all_[id]=Object.assign({salt:b64(salt)},await seal(key,map));await persistUsers(all_);
+ syncStore.save(id,{email:sec.email,refresh:a.j.refresh_token,last,tomb:{},dirty:{}});await keyDB('readwrite',st=>st.put(sec.key,'sync-'+id));
+ return{name,id,key,map,skipped}}
+function syncPanel(){
+ const box=h('div',{className:'sync',style:'margin-top:18px'}),email=h('input',{id:'s-email',type:'email',autocomplete:'username',placeholder:'you@example.com'}),pw=h('input',{id:'s-pw',type:'password',autocomplete:'current-password'}),err=h('p',{className:'warn',role:'alert'});let sure=false;
+ const when=t=>t?new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
+ const paint=()=>{if(box.isConnected)box._seen=1;else if(box._seen){document.removeEventListener('vx-sync',paint);return}
+  const on=cloud&&cloud.on(),st=cloud?cloud.state:'off';
+  const form=btnText=>h('form',{onsubmit:async e=>{e.preventDefault();err.textContent='';const b=e.target.querySelector('button');
+     if(!/^\S+@\S+\.\S+$/.test(email.value.trim())||pw.value.length<8){err.textContent='Enter a valid email and a cloud password of at least 8 characters.';return}
+     b.disabled=true;try{await cloud.enable(email.value,pw.value);pw.value=''}catch(x){err.textContent=x.message||'Could not turn on sync.'}b.disabled=false}},
+    h('label',{},'Email for your cloud account',email),h('label',{},'Cloud password (at least 8 characters). It can differ from this device\u2019s password.',pw),err,h('button',{className:'primary'},btnText));
+  const kids=[h('h3',{},'Sync across devices (optional)')];
+  if(!on&&st!=='reauth'){kids.push(h('p',{className:'mut'},'Keep your data on every device. Each record is encrypted on this device before it is uploaded, and your cloud password never leaves it. Nobody, including the cloud provider, can reset it or read your data, so if you forget the cloud password the cloud copy cannot be recovered.'),form('Turn on sync'))}
+  else{kids.push(h('p',{id:'sync-status',role:'status'},st==='syncing'?'Syncing\u2026':st==='ok'?('Synced '+when(cloud.at)+' as '+cloud.email+(cloud.msg?'. '+cloud.msg:'')):cloud.msg||''));
+   if(st==='reauth')kids.push(form('Reconnect'));
+   kids.push(h('button',{onclick:()=>cloud.run()},'Sync now'),' ',h('button',{className:'quiet',onclick:async()=>{try{await cloud.disable(false)}catch{}}},'Turn off sync'),' ',
+    h('button',{className:'quiet',onclick:async e=>{const b=e.target;if(!sure){sure=true;b.textContent='Tap again: turn off and erase the cloud copy';return}try{await cloud.disable(true)}catch(x){err.textContent='Could not erase the cloud copy: '+x.message}}},'Turn off and erase cloud copy'))}
+  box.replaceChildren(...kids)};
+ document.addEventListener('vx-sync',paint);paint();return box}
+
 async function accountStore(){
  if(!(window.crypto&&crypto.subtle)){
   say('Secure sign-in is unavailable in this browser context. Open Vantoryx from a secure HTTPS address or localhost in a current browser. Your information has not been saved.');
   $('main').replaceChildren(h('section',{className:'panel'},h('h2',{},'Secure storage unavailable'),h('p',{},'Vantoryx needs browser cryptography to protect account data. Open this app from HTTPS or localhost in a current version of Chrome, Edge, Safari or Firefox.')));
   return null
  }
- const s=await signIn();if(!s)return null;session=s;items=s.map;ready=true;say('Signed in. Saved and encrypted in this browser.');
- addEventListener('storage',async e=>{if(e.key!==USERS)return;const rec=users()[session.name];if(!rec){location.reload();return}try{items=await unseal(session.key,rec);render()}catch{location.reload()}});
- const commit=async m=>{const previous=items;items=m;render();try{await write()}catch(e){items=previous;render();throw e}};
- render();setTimeout(automate,300);
- return{set:async(id,d)=>commit(new Map(items).set(id,d)),setMany:async entries=>commit(new Map([...items,...entries])),del:async id=>{const m=new Map(items);m.delete(id);await commit(m)}}}
+ const s=await signIn();if(!s)return null;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}session=s;items=s.map;ready=true;say('Signed in. Saved and encrypted in this browser.');
+ addEventListener('storage',async e=>{if(e.key!==USERS)return;try{userRecordsCache=JSON.parse(e.newValue||'{}')}catch{}const rec=users()[session.name];if(!rec){location.reload();return}try{items=await unseal(session.key,rec);render()}catch{location.reload()}});
+ let pending=0;addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue=''}});
+ const commit=async m=>{const previous=items;items=m;render();pending++;try{await write()}catch(e){items=previous;render();throw e}finally{pending--}};
+ cloud=makeCloud(commit);render();setTimeout(automate,300);cloud.init();
+ return{set:async(id,d)=>{const r=Object.assign({},d,{_u:stamp()});cloud.mark(id,r._u);return commit(new Map(items).set(id,r))},setMany:async entries=>{const st=[...entries].map(([id,d])=>{const r=Object.assign({},d,{_u:stamp()});cloud.mark(id,r._u);return[id,r]});return commit(new Map([...items,...st]))},del:async id=>{cloud.mark(id,stamp(),true);const m=new Map(items);m.delete(id);await commit(m)}}}
 async function logOut(){await chain.catch(()=>{});await remember(null);location.reload()}
+function exportAccount(){download('vantoryx-account-'+session.name.replace(/[^\p{L}\p{N}_-]/gu,'')+'.json',JSON.stringify({vantoryx:'account',name:session.name,rec:users()[session.name]}))}
 function accountPanel(){const cur=h('input',{id:'a-cur',type:'password',autocomplete:'current-password'}),next=h('input',{id:'a-new',type:'password',autocomplete:'new-password'}),msg=h('p',{role:'status',className:'mut'});
- return h('section',{className:'panel'},h('h2',{},'Account'),h('p',{},'Signed in as '+session.name),h('button',{onclick:logOut},'Sign out'),
+ return h('section',{className:'panel'},h('h2',{},'Account'),h('p',{},'Signed in as '+session.name),h('button',{onclick:logOut},'Sign out'),' ',h('button',{onclick:exportAccount},'Download account file'),h('p',{className:'mut'},'The file is encrypted and needs your password. Use it to restore this account in another browser, or if this browser forgets it.'),
   h('form',{style:'margin-top:14px',onsubmit:async e=>{e.preventDefault();if(next.value.length<8){msg.textContent='Use at least 8 characters for the new password.';return}
-    try{const rec=users()[session.name];await unseal(await deriveKey(cur.value,unb64(rec.salt)),rec);const salt=rand(16),key=await deriveKey(next.value,salt);await chain.catch(()=>{});const all_=users();all_[session.name]=Object.assign({salt:b64(salt)},await seal(key,items));localStorage.setItem(USERS,JSON.stringify(all_));session.key=key;await remember(null);cur.value=next.value='';msg.textContent='Password changed.'}catch{msg.textContent='The current password is not right.'}}},
+    try{const rec=users()[session.name];await unseal(await deriveKey(cur.value,unb64(rec.salt)),rec);const salt=rand(16),key=await deriveKey(next.value,salt);await chain.catch(()=>{});const all_=users();all_[session.name]=Object.assign({salt:b64(salt)},await seal(key,items));await persistUsers(all_);session.key=key;await remember(null);cur.value=next.value='';msg.textContent='Password changed.'}catch{msg.textContent='The current password is not right.'}}},
    h('label',{},'Current password',cur),h('label',{},'New password',next),h('button',{},'Change password'),msg),
-  h('button',{className:'quiet',onclick:async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: this erases the account and its records';return}await chain.catch(()=>{});const all_=users();delete all_[session.name];localStorage.setItem(USERS,JSON.stringify(all_));logOut()}},'Delete account'))}
+  syncPanel(),
+  h('button',{className:'quiet',style:'margin-top:14px',onclick:async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: this erases the account and its records on this device';return}await chain.catch(()=>{});cloud&&cloud.forget();const all_=users();delete all_[session.name];await persistUsers(all_);logOut()}},'Delete account'))}
 const basePrefs=VIEWS.prefs;VIEWS.prefs=()=>{const out=basePrefs();if(session)out.find(e=>e.classList.contains('grid')).prepend(accountPanel());return out};
 
 /* ===== choose your sections ===== */
@@ -898,10 +1085,10 @@ function applyTheme(){const p=prefs(),hr=new Date().getHours(),r=document.docume
  $('mode').textContent={dark:'☾ Dark',light:'☀ Light',auto:'◐ Time of day'}[p.mode]||'◐ Time of day';const n=alerts().length;$('bell').textContent='Alerts'+(n?' '+n:'')}
 function render(){if(!ready)return;applyTheme();const q=$('q').value.trim().toLowerCase(),focus=document.activeElement&&document.activeElement.id;
  const main=$('main'),key=q?'search':view;main.classList.toggle('enter',key!==shown);if(key!==shown){shown=key;clearTimeout(enterT);enterT=setTimeout(()=>main.classList.remove('enter'),1400)}else if(main.classList.contains('enter'))main.classList.remove('enter');
- main.replaceChildren(...(q?results(q):VIEWS[view]()));checkLevel();modeSync();navSync();if(focus&&$(focus))$(focus).focus();
+ try{main.replaceChildren(...(q?results(q):VIEWS[view]()))}catch(e){console.error(e);main.replaceChildren(h('section',{className:'panel'},h('h2',{},'This page could not be shown'),h('p',{className:'mut'},'One of your records may be damaged. Your data has not been changed. Export a backup, then try another section.'),h('button',{onclick:exportData},'Export backup'),' ',h('button',{onclick:()=>{location.hash='home'}},'Go to Overview')))}checkLevel();modeSync();navSync();if(focus&&$(focus))$(focus).focus();
  for(const a of $('nav').querySelectorAll('a'))a.toggleAttribute('aria-current',a.hash==='#'+view)}
-const NAV=[['home','Overview'],['day','My Day'],['tasks','Tasks'],['calendar','Calendar'],['finance','Finance'],['habits','Habits & goals'],['student','Student'],['business','Business'],['projects','Projects'],['workspace','Notes & links'],['data','DataForge'],['insights','Insights'],['focus','Focus'],['assistant','Assistant'],['automation','Automation'],['templates','Templates'],['trophies','Trophies'],['prefs','Settings']];
-NAV.forEach(([k,l],i)=>$('nav').append(h('a',{href:'#'+k,className:['home','day','tasks','calendar'].includes(k)?'':'extra'},l)));
+const NAV=[['home','Overview'],['day','My Day'],['tasks','Tasks'],['calendar','Calendar'],['finance','Finance'],['habits','Habits & goals'],['student','Student'],['business','Business'],['projects','Projects'],['workspace','Notes & links'],['data','DataForge'],['insights','Insights'],['focus','Focus'],['assistant','Assistant'],['automation','Automation'],['templates','Templates'],['trophies','Trophies'],['premium','✦ Premium'],['prefs','Settings']];
+NAV.forEach(([k,l],i)=>$('nav').append(h('a',{href:'#'+k,className:['home','day','tasks','calendar','premium'].includes(k)?'':'extra'},l)));
 $('nav').append(h('button',{className:'more',onclick:()=>{const d=$('dlg');d.replaceChildren(h('form',{method:'dialog'},h('h2',{},'All sections'),NAV.filter(([k])=>!hidden_().has(k)).map(([k,l])=>h('button',{type:'button',onclick:()=>{d.close();location.hash=k}},l)),h('button',{className:'quiet'},'Close')));d.showModal()}},'More'));
 function route(){const v=location.hash.slice(1);view=Object.hasOwn(VIEWS,v)?v:'home';$('q').value='';scrollTo(0,0);render()}
 addEventListener('hashchange',route);
