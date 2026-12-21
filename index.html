@@ -197,6 +197,22 @@ main,.now,.panel{overflow-wrap:anywhere}.head>*,.row>*{min-width:0}
 .skip-link{position:absolute;left:-999px;top:8px;z-index:60;background:var(--panel);color:var(--fg);padding:8px 14px;border-radius:99px}.skip-link:focus{left:8px}
 #gate .note{font-size:13px;margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 18%,transparent)}
 #gate .filebtn{font-size:13px}
+/* sky themes (Premium) */
+:root[data-sky="aurora"]{--bg:#06201f;--panel:#0b2d2b;--line:#1f5d57;--mut:#8fb9b3}
+:root[data-sky="aurora"][data-mode="light"]{--bg:#dcf5ee;--panel:#fff;--line:#bfe6da;--mut:#4d746d}
+:root[data-sky="ember"]{--bg:#2a0d17;--panel:#381322;--line:#6b2a3f;--mut:#c9a0ab}
+:root[data-sky="ember"][data-mode="light"]{--bg:#ffe5e8;--panel:#fff;--line:#f6c7cf;--mut:#8a5560}
+:root[data-sky="deepsea"]{--bg:#06182e;--panel:#0b2342;--line:#1d4a7a;--mut:#8fb0d3}
+:root[data-sky="deepsea"][data-mode="light"]{--bg:#dcecff;--panel:#fff;--line:#bcd6f5;--mut:#4d6a8c}
+:root[data-sky="aurora"] #sky{filter:hue-rotate(-95deg)}
+:root[data-sky="ember"] #sky{filter:hue-rotate(110deg)}
+:root[data-sky="deepsea"] #sky{filter:hue-rotate(-50deg)}
+.skies{display:flex;flex-wrap:wrap;gap:8px}.skies button[aria-pressed="true"]{border-color:var(--accent);outline:2px solid var(--accent)}
+.plan-toggle{display:inline-flex;gap:6px;margin:6px 0}.plan-toggle button[aria-pressed="true"]{border-color:var(--accent);outline:2px solid var(--accent)}
+.tour h2{margin-top:0}.tour .dots{display:flex;gap:6px;margin:10px 0}.tour .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tour .dots i.on{background:var(--accent)}
+.tour .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.tour .mini>div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.tour .mini b{display:block}.tour .nav2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.legal{font-size:12px;margin-top:10px}.legal a{color:var(--mut)}
 </style>
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -385,50 +401,7 @@ const VIEWS={
 
 /* Membership page: plans are previews only until a trusted server-side billing
    and entitlement service is connected. Existing features remain unlocked. */
-VIEWS.premium=()=>{
- const interested=!!prefs().premiumInterest;
- const features=[
-  ['Study intelligence','Deeper study analytics, revision insights and expanded flashcard workflows.'],
-  ['Money insights','More detailed spending trends, budget scenarios and savings projections.'],
-  ['Automation','More workflow rules, reusable routines and recovery controls.'],
-  ['Personal workspace','Custom dashboards, expanded reports and advanced organization.'],
-  ['Pro analytics','Advanced DataForge analysis, richer exports and project insights.'],
-  ['Customization','More themes, layouts and personal workspace controls.']
- ];
- const plan=(name,price,desc,items,featured,cta)=>h('section',{className:'panel plan-card'+(featured?' featured':'')},
-  featured?h('span',{className:'plan-badge'},'MOST CAPABLE'):null,
-  h('div',{className:'plan-name'},name),h('div',{className:'plan-price'},price),
-  h('p',{className:'mut'},desc),h('ul',{},items.map(x=>h('li',{},x))),
-  h('button',{className:'plan-action'+(featured?' primary':''),onclick:()=>{
-   const d=$('dlg');d.replaceChildren(h('form',{method:'dialog'},h('h2',{},name+' preview'),
-    h('p',{},'This membership is being designed. Checkout and paid entitlements are not connected yet, so this button will not charge you or change your account.'),
-    h('p',{className:'mut'},'Your existing Vantoryx features remain available. Membership status will only become active after a secure account and billing system is implemented.'),
-    h('button',{className:'primary'},'Got it')));d.showModal();
-  }},cta));
- return [
-  h('section',{className:'panel membership-hero'},h('span',{className:'plan-badge'},'VANTORYX MEMBERSHIPS'),
-   h('h1',{},'More power. One organized world.'),
-   h('p',{},'Choose the level of insight, automation and control that fits the way you work.'),
-   h('p',{style:'opacity:.82'},'A clear look at what is planned for Free, Premium and Pro.'),
-   h('span',{className:'chip'},'Your current plan: FREE')),
-  h('div',{className:'grid'},
-   plan('Free','$0','The everyday essentials to get organized.',[
-    'Tasks, calendar and notes','Projects, habits and goals','Student tools and flashcards','Core finance tracking','Standard insights and customization'
-   ],false,'Current plan'),
-   plan('Premium','Coming soon','More depth for people who want to understand and improve their systems.',[
-    'Advanced study and flashcard analytics','Expanded finance insights and budget scenarios','More automation and reusable workflows','Custom dashboards and richer reports','Expanded personalization'
-   ],true,'Preview Premium'),
-   plan('Pro','Coming soon','The most advanced Vantoryx workspace.',[
-    'Everything in Premium','Advanced DataForge and reporting','Expanded workflow controls','Deeper project and performance analytics','Additional power-user customization'
-   ],false,'Preview Pro')),
-  h('section',{className:'panel'},h('h2',{},'What Premium is being built for'),
-   h('div',{className:'feature-list'},features.map(([a,b])=>h('div',{},h('b',{},a),h('p',{className:'mut'},b)))),
-   h('p',{className:'mut'},'Feature descriptions are planned capabilities, not claims that these features are already available.')),
-  h('section',{className:'membership-note'},h('div',{className:'head'},h('div',{},h('h2',{},'Launch updates'),h('p',{className:'mut'},interested?'Your interest is saved on this device.':'Save a local reminder that you are interested in membership updates.')),
-   h('button',{className:interested?'':'primary',onclick:async()=>{await save('prefs',Object.assign({},prefs(),{k:'prefs',premiumInterest:!interested}));toast(!interested?'Interest saved on this device.':'Interest removed.')}} ,interested?'Remove interest':'I’m interested'))),
-  h('p',{className:'mut'},'Transparency: Vantoryx does not currently process payments or activate paid subscriptions. Your interest setting is stored only in this browser and is not sent to a mailing list.')
- ];
-};
+/* plans page: see the BILLING block near the end of the script */
 let shown='',enterT,csv=null,csvCol=0;
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
 function occurs(e,d){if(d<e.date)return false;if(d===e.date)return true;const a=new Date(e.date+'T12:00'),b=new Date(d+'T12:00');
@@ -792,7 +765,9 @@ function keyDB(mode,fn){return new Promise((ok,no)=>{const open_=indexedDB.open(
 const remember=v=>keyDB('readwrite',s=>v?s.put(v,'me'):s.delete('me')).catch(()=>{});
 const recall=()=>keyDB('readonly',s=>s.get('me')).catch(()=>null);
 let session=null,chain=Promise.resolve();
-function write(){const snapshot_=new Map(items);chain=chain.catch(()=>{}).then(async()=>{const all_=users(),rec=all_[session.name];if(!rec)throw new Error('account removed');Object.assign(rec,await seal(session.key,snapshot_));await persistUsers(all_)});return chain}
+const lockRun=f=>(window.navigator.locks&&navigator.locks.request)?navigator.locks.request('vx-write',f):f();
+/* Each change is applied to the newest saved copy (not this tab's possibly stale copy), so two open tabs never overwrite each other. */
+function write(fn){chain=chain.catch(()=>{}).then(()=>lockRun(async()=>{await loadUsers();const all_=users(),rec=all_[session.name];if(!rec)throw new Error('account removed');const merged=fn(await unseal(session.key,rec));Object.assign(rec,await seal(session.key,merged));await persistUsers(all_);return merged}));return chain}
 async function probeStorage(){let ls=true,idb=true;try{localStorage.setItem('vx-probe','1');localStorage.removeItem('vx-probe')}catch{ls=false}try{(await openAccountDB()).close()}catch{idb=false}return{blocked:!ls&&!idb,framed:window.top!==window}}
 function accountFileOk(o){const ok=x=>typeof x==='string'&&x.length>0&&x.length<2e7;return o&&o.vantoryx==='account'&&typeof o.name==='string'&&/^.{1,30}$/.test(o.name)&&o.rec&&ok(o.rec.salt)&&ok(o.rec.iv)&&ok(o.rec.data)}
 async function signIn(){
@@ -842,7 +817,7 @@ async function signIn(){
 const SB_URL='https://vcbdlowplrlaadlxcqqw.supabase.co',SB_KEY='sb_publishable_9WNe8VilFD9D4IxdnEU8UA_kaxAdZXq';
 const enc_=new TextEncoder();let lastStamp=0;const stamp=()=>lastStamp=Math.max(Date.now(),lastStamp+1);
 const syncStore={load(n){try{return JSON.parse(localStorage.getItem('vx-sync-'+n)||'null')}catch{return null}},
- save(n,s){try{localStorage.setItem('vx-sync-'+n,JSON.stringify({email:s.email,refresh:s.refresh,last:s.last,tomb:s.tomb,dirty:s.dirty}))}catch{}},
+ save(n,s){try{localStorage.setItem('vx-sync-'+n,JSON.stringify({email:s.email,refresh:s.refresh,last:s.last,tomb:s.tomb,dirty:s.dirty,uid:s.uid,snapDay:s.snapDay}))}catch{}},
  clear(n){try{localStorage.removeItem('vx-sync-'+n)}catch{}}};
 /* The cloud login password and the data key are both derived from what you type, with different salts.
    The server only ever receives the derived login value and encrypted records. */
@@ -862,12 +837,12 @@ function makeCloud(commit){
  const setSt=(st,m)=>{C.state=st;C.msg=m||'';C.email=s?s.email:'';if(st==='ok')C.at=Date.now();document.dispatchEvent(new Event('vx-sync'))};
  const tk=async()=>{if(s.access&&Date.now()<s.exp-30000)return s.access;const r=await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh})});
   if(!r.ok){if(r.status===400||r.status===401||r.status===403)throw Object.assign(new Error('Cloud sign-in expired'),{code:'reauth'});throw new Error('network')}
-  const j=await r.json();s.access=j.access_token;s.exp=Date.now()+j.expires_in*1000;s.refresh=j.refresh_token||s.refresh;persist();return s.access};
+  const j=await r.json();if(j.user&&j.user.id)s.uid=j.user.id;s.access=j.access_token;s.exp=Date.now()+j.expires_in*1000;s.refresh=j.refresh_token||s.refresh;persist();return s.access};
  async function pull(){const tok=await tk(),rows=await sbRows(tok,s.last);let bad=0;const up=[],del=[];
   for(const row of rows){const loc=items.get(row.id),lu=Math.max(loc?(loc._u||1):0,s.tomb[row.id]||0);if(row.u<=lu)continue;
    delete s.dirty[row.id];delete s.tomb[row.id];
    if(row.d){if(loc)del.push(row.id)}else{try{const o=await openRec(key,row.id,row.data);if(o&&typeof o==='object'){o._u=row.u;up.push([row.id,o])}else bad++}catch{bad++}}}
-  if(up.length||del.length){const m=new Map(items);up.forEach(([id,o])=>m.set(id,o));del.forEach(id=>m.delete(id));await commit(m)}
+  if(up.length||del.length)await commit(m=>{up.forEach(([id,o])=>m.set(id,o));del.forEach(id=>m.delete(id));return m})
   if(rows.length)s.last=Math.max(s.last,rows[rows.length-1].u);persist();C.bad=bad}
  async function push(){const ids=Object.keys(s.dirty);if(!ids.length)return;const rows=[];
   for(const id of ids){if(s.tomb[id])rows.push({id,data:'',u:s.tomb[id],d:true});else{const r=items.get(id);if(!r){delete s.dirty[id];continue}rows.push({id,data:await sealRec(key,id,r),u:r._u||1,d:false})}}
@@ -875,12 +850,30 @@ function makeCloud(commit){
   for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100),r=await sbFetch('/rest/v1/vx_records?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(part)},tok);if(!r.ok)throw await sbErr(r);
    for(const row of part)if(s.dirty[row.id]===row.u){delete s.dirty[row.id];if(row.d&&s.tomb[row.id]===row.u)delete s.tomb[row.id]}persist()}}
  C.run=async()=>{if(!s||!key)return;if(busy){again=true;return}busy=true;setSt('syncing');
-  try{await pull();await push();setSt(C.bad?'ok':'ok',C.bad?C.bad+' cloud record(s) could not be read and were skipped.':'')}
+  try{await pull();await push();await C.afterSync();setSt(C.bad?'ok':'ok',C.bad?C.bad+' cloud record(s) could not be read and were skipped.':'')}
   catch(e){setSt(e.code==='reauth'?'reauth':e.code==='setup'?'setup':'offline',e.code==='reauth'?'Your cloud sign-in expired. Enter your cloud password to reconnect.':e.code==='setup'?'The cloud database is not set up yet. Run the setup SQL in your Supabase project, then press Sync now.':navigator.onLine?'Could not reach the cloud. It will try again.':'You are offline. It will sync when you are back online.')}
   finally{busy=false;if(again){again=false;C.soon()}}};
  C.soon=()=>{if(!s||!key)return;clearTimeout(timer);timer=setTimeout(C.run,1500)};
  C.mark=(id,u,del)=>{if(!s)return;if(del)s.tomb[id]=u;else delete s.tomb[id];s.dirty[id]=u;persist();C.soon()};
  C.on=()=>!!(s&&key);
+ const PKEY='vx-plan-'+session.name;try{C.planInfo=JSON.parse(localStorage.getItem(PKEY)||'null')}catch{C.planInfo=null}
+ C.plan=()=>{const p=C.planInfo;if(!p)return'free';const live=['active','trialing'].includes(p.status)&&(!p.period_end||Date.parse(p.period_end)+3*864e5>Date.now());return live&&(p.plan==='pro'||p.plan==='premium')?p.plan:'free'};
+ C.uid=()=>s&&s.uid||null;C.emailAddr=()=>s&&s.email||'';
+ C.checkout=base=>{if(!s||!s.uid||!/^https:\/\//.test(base||''))return null;try{const u=new URL(base);u.searchParams.set('client_reference_id',s.uid);u.searchParams.set('prefilled_email',s.email);return u.toString()}catch{return null}};
+ C.afterSync=async()=>{try{const r=await sbFetch('/rest/v1/vx_plans?select=plan,status,period_end',{},await tk());if(r.ok){const a=await r.json(),before=C.plan();C.planInfo=a[0]||{plan:'free',status:'inactive'};try{localStorage.setItem(PKEY,JSON.stringify(C.planInfo))}catch{}if(before!==C.plan())document.dispatchEvent(new Event('vx-plan'))}}catch{}
+  if(C.plan()==='pro'&&s.snapDay!==new Date().toISOString().slice(0,10)){try{await C.snapshot(false)}catch{}}};
+ C.snapshot=async manual=>{if(!s||!key)throw new Error('Turn on sync first.');const iso_=new Date().toISOString(),day=iso_.slice(0,10),id=manual?day+'-'+iso_.slice(11,19).replace(/:/g,''):day,tok=await tk();
+  const body=[{id,data:await sealRec(key,'snap:'+id,{map:Object.fromEntries(items)}),n:items.size,created:Date.now()}];
+  const r=await sbFetch('/rest/v1/vx_snapshots?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)},tok);if(!r.ok)throw await sbErr(r);
+  s.snapDay=day;persist();const l=await sbFetch('/rest/v1/vx_snapshots?select=id&order=created.desc&offset=30&limit=200',{},tok);
+  if(l.ok)for(const o of await l.json())await sbFetch('/rest/v1/vx_snapshots?id=eq.'+encodeURIComponent(o.id),{method:'DELETE'},tok)};
+ C.snapshots=async()=>{const r=await sbFetch('/rest/v1/vx_snapshots?select=id,n,created&order=created.desc&limit=30',{},await tk());if(!r.ok)throw await sbErr(r);return r.json()};
+ C.restore=async id=>{const tok=await tk(),r=await sbFetch('/rest/v1/vx_snapshots?select=data&id=eq.'+encodeURIComponent(id),{},tok);if(!r.ok)throw await sbErr(r);const row=(await r.json())[0];if(!row)throw new Error('That restore point was not found.');
+  const o=await openRec(key,'snap:'+id,row.data),src=o&&o.map;if(!src||typeof src!=='object')throw new Error('That restore point is damaged.');
+  try{await C.snapshot(true)}catch{}
+  const next=new Map();for(const[k,v]of Object.entries(src))if(valid(v)){const r2=Object.assign({},v,{_u:stamp()});next.set(k,r2);C.mark(k,r2._u)}
+  for(const k of [...items.keys()])if(!next.has(k))C.mark(k,stamp(),true);
+  await commit(()=>new Map(next));return next.size};
  C.init=async()=>{if(!s)return;try{key=await keyDB('readonly',st=>st.get('sync-'+session.name))}catch{}
   if(!key){setSt('reauth','Your cloud sign-in expired. Enter your cloud password to reconnect.');return}
   s.access=null;s.exp=0;C.run();setInterval(C.run,60000);addEventListener('focus',C.run);addEventListener('online',C.run)};
@@ -888,7 +881,7 @@ function makeCloud(commit){
   if(!a.ok){if(a.status>=500||a.status===429)throw new Error('The cloud is busy. Try again in a minute.');
    a=await sbAuth('signup',sec.email,sec.auth);if(!a.ok)throw new Error(a.j.msg||a.j.error_description||a.j.message||'Could not create the cloud account.');
    if(!a.j.access_token)throw new Error('If this is a new cloud account, confirm the email Supabase just sent, then press Turn on sync again. If you already have one, that password was not right.')}
-  const first=!s;s=Object.assign(s||{tomb:{},dirty:{},last:0},{email:sec.email,refresh:a.j.refresh_token,access:a.j.access_token,exp:Date.now()+(a.j.expires_in||3600)*1000});key=sec.key;
+  const first=!s;s=Object.assign(s||{tomb:{},dirty:{},last:0},{email:sec.email,uid:a.j.user&&a.j.user.id,refresh:a.j.refresh_token,access:a.j.access_token,exp:Date.now()+(a.j.expires_in||3600)*1000});key=sec.key;
   await keyDB('readwrite',st=>st.put(key,'sync-'+session.name));
   if(first)for(const[id,r]of items)s.dirty[id]=r._u||1;
   persist();if(first){setInterval(C.run,60000);addEventListener('focus',C.run);addEventListener('online',C.run)}await C.run()};
@@ -907,7 +900,7 @@ async function cloudRestore(email,pw){const sec=await cloudSecrets(email,pw),a=a
  if(Object.hasOwn(all_,id))throw new Error('This device already has an account named '+name+'. Sign in to it, then turn on sync from Account.');
  if(!map.has('prefs'))map.set('prefs',{k:'prefs',name});
  const salt=rand(16),key=await deriveKey(pw,salt);all_[id]=Object.assign({salt:b64(salt)},await seal(key,map));await persistUsers(all_);
- syncStore.save(id,{email:sec.email,refresh:a.j.refresh_token,last,tomb:{},dirty:{}});await keyDB('readwrite',st=>st.put(sec.key,'sync-'+id));
+ syncStore.save(id,{email:sec.email,uid:a.j.user&&a.j.user.id,refresh:a.j.refresh_token,last,tomb:{},dirty:{}});await keyDB('readwrite',st=>st.put(sec.key,'sync-'+id));
  return{name,id,key,map,skipped}}
 function syncPanel(){
  const box=h('div',{className:'sync',style:'margin-top:18px'}),email=h('input',{id:'s-email',type:'email',autocomplete:'username',placeholder:'you@example.com'}),pw=h('input',{id:'s-pw',type:'password',autocomplete:'current-password'}),err=h('p',{className:'warn',role:'alert'});let sure=false;
@@ -924,7 +917,13 @@ function syncPanel(){
    if(st==='reauth')kids.push(form('Reconnect'));
    kids.push(h('button',{onclick:()=>cloud.run()},'Sync now'),' ',h('button',{className:'quiet',onclick:async()=>{try{await cloud.disable(false)}catch{}}},'Turn off sync'),' ',
     h('button',{className:'quiet',onclick:async e=>{const b=e.target;if(!sure){sure=true;b.textContent='Tap again: turn off and erase the cloud copy';return}try{await cloud.disable(true)}catch(x){err.textContent='Could not erase the cloud copy: '+x.message}}},'Turn off and erase cloud copy'))}
+  if(on&&cloud.plan()==='pro'){const list=h('div',{id:'snaps'}),sure_={};
+   const load=async()=>{try{const rows=await cloud.snapshots();list.replaceChildren(...(rows.length?rows:[]).map(r=>h('div',{className:'row'},h('div',{className:'main'},new Date(r.created).toLocaleString(),h('div',{className:'mut'},r.n+' records')),
+     h('button',{className:'quiet',onclick:async e=>{const b=e.target;if(!sure_[r.id]){sure_[r.id]=1;b.textContent='Tap again: replace everything with this';return}b.disabled=true;try{const n=await cloud.restore(r.id);toast('Restored '+n+' records. Your previous state was saved as a restore point.');load()}catch(x){err.textContent=x.message||'Could not restore.';b.disabled=false}}},'Restore'))));if(!rows.length)list.replaceChildren(h('p',{className:'mut'},'No restore points yet. One is saved automatically each day after your next sync.'))}catch(x){list.replaceChildren(h('p',{className:'warn'},x.message||'Could not load restore points.'))}};
+   kids.push(h('h3',{style:'margin-top:16px'},'Restore points (Pro)'),h('p',{className:'mut'},'A copy of your data is saved each day and kept for 30 days. Restoring replaces your current data, after saving it as a restore point first.'),
+    h('button',{onclick:load},'Show restore points'),' ',h('button',{onclick:async()=>{try{await cloud.snapshot(true);toast('Restore point saved.');load()}catch(x){err.textContent=x.message||'Could not save.'}}},'Save one now'),list)}
   box.replaceChildren(...kids)};
+ document.addEventListener('vx-plan',paint);
  document.addEventListener('vx-sync',paint);paint();return box}
 
 async function accountStore(){
@@ -936,9 +935,10 @@ async function accountStore(){
  const s=await signIn();if(!s)return null;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}session=s;items=s.map;ready=true;say('Signed in. Saved and encrypted in this browser.');
  addEventListener('storage',async e=>{if(e.key!==USERS)return;try{userRecordsCache=JSON.parse(e.newValue||'{}')}catch{}const rec=users()[session.name];if(!rec){location.reload();return}try{items=await unseal(session.key,rec);render()}catch{location.reload()}});
  let pending=0;addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue=''}});
- const commit=async m=>{const previous=items;items=m;render();pending++;try{await write()}catch(e){items=previous;render();throw e}finally{pending--}};
+ const sig=m=>m.size+':'+[...m.values()].reduce((a,r)=>a+((r&&r._u)||0),0);
+ const commit=async fn=>{const previous=items;items=fn(new Map(items));render();pending++;try{const merged=await write(fn);if(pending===1&&sig(merged)!==sig(items)){items=merged;render()}}catch(e){items=previous;render();throw e}finally{pending--}};
  cloud=makeCloud(commit);render();setTimeout(automate,300);cloud.init();
- return{set:async(id,d)=>{const r=Object.assign({},d,{_u:stamp()});cloud.mark(id,r._u);return commit(new Map(items).set(id,r))},setMany:async entries=>{const st=[...entries].map(([id,d])=>{const r=Object.assign({},d,{_u:stamp()});cloud.mark(id,r._u);return[id,r]});return commit(new Map([...items,...st]))},del:async id=>{cloud.mark(id,stamp(),true);const m=new Map(items);m.delete(id);await commit(m)}}}
+ return{set:async(id,d)=>{const r=Object.assign({},d,{_u:stamp()});cloud.mark(id,r._u);return commit(m=>m.set(id,r))},setMany:async entries=>{const st=[...entries].map(([id,d])=>{const r=Object.assign({},d,{_u:stamp()});cloud.mark(id,r._u);return[id,r]});return commit(m=>{for(const[i,r]of st)m.set(i,r);return m})},del:async id=>{cloud.mark(id,stamp(),true);await commit(m=>{m.delete(id);return m})}}}
 async function logOut(){await chain.catch(()=>{});await remember(null);location.reload()}
 function exportAccount(){download('vantoryx-account-'+session.name.replace(/[^\p{L}\p{N}_-]/gu,'')+'.json',JSON.stringify({vantoryx:'account',name:session.name,rec:users()[session.name]}))}
 function accountPanel(){const cur=h('input',{id:'a-cur',type:'password',autocomplete:'current-password'}),next=h('input',{id:'a-new',type:'password',autocomplete:'new-password'}),msg=h('p',{role:'status',className:'mut'});
@@ -1081,13 +1081,13 @@ async function importData(e){const file=e.target.files[0];if(!file)return;
 function results(q){const hit=(kind,row,label)=>{const found=all(kind).filter(o=>Object.entries(o).some(([k,v])=>k!=='k'&&typeof v==='string'&&v.toLowerCase().includes(q))).map(row);return found.length?panel(label,found):null};
  const p=Object.entries(FORMS).map(([k,f])=>hit(k,rowFor(k),f.title)).filter(Boolean);
  return[h('h1',{},'Search results'),p.length?h('div',{className:'grid'},p):h('p',{className:'mut'},'Nothing matches “'+q+'”.')]}
-function applyTheme(){const p=prefs(),hr=new Date().getHours(),r=document.documentElement;r.dataset.mode=p.mode==='auto'?(hr>=7&&hr<17?'light':'dark'):p.mode;r.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#9b6bff');
+function applyTheme(){const p=prefs(),hr=new Date().getHours(),r=document.documentElement;r.dataset.mode=p.mode==='auto'?(hr>=7&&hr<17?'light':'dark'):p.mode;r.dataset.sky=(typeof can==='function'&&can('premium')&&SKIES[p.sky])?p.sky:'';r.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#9b6bff');
  $('mode').textContent={dark:'☾ Dark',light:'☀ Light',auto:'◐ Time of day'}[p.mode]||'◐ Time of day';const n=alerts().length;$('bell').textContent='Alerts'+(n?' '+n:'')}
 function render(){if(!ready)return;applyTheme();const q=$('q').value.trim().toLowerCase(),focus=document.activeElement&&document.activeElement.id;
  const main=$('main'),key=q?'search':view;main.classList.toggle('enter',key!==shown);if(key!==shown){shown=key;clearTimeout(enterT);enterT=setTimeout(()=>main.classList.remove('enter'),1400)}else if(main.classList.contains('enter'))main.classList.remove('enter');
  try{main.replaceChildren(...(q?results(q):VIEWS[view]()))}catch(e){console.error(e);main.replaceChildren(h('section',{className:'panel'},h('h2',{},'This page could not be shown'),h('p',{className:'mut'},'One of your records may be damaged. Your data has not been changed. Export a backup, then try another section.'),h('button',{onclick:exportData},'Export backup'),' ',h('button',{onclick:()=>{location.hash='home'}},'Go to Overview')))}checkLevel();modeSync();navSync();if(focus&&$(focus))$(focus).focus();
  for(const a of $('nav').querySelectorAll('a'))a.toggleAttribute('aria-current',a.hash==='#'+view)}
-const NAV=[['home','Overview'],['day','My Day'],['tasks','Tasks'],['calendar','Calendar'],['finance','Finance'],['habits','Habits & goals'],['student','Student'],['business','Business'],['projects','Projects'],['workspace','Notes & links'],['data','DataForge'],['insights','Insights'],['focus','Focus'],['assistant','Assistant'],['automation','Automation'],['templates','Templates'],['trophies','Trophies'],['premium','✦ Premium'],['prefs','Settings']];
+const NAV=[['home','Overview'],['day','My Day'],['tasks','Tasks'],['calendar','Calendar'],['finance','Finance'],['habits','Habits & goals'],['student','Student'],['business','Business'],['projects','Projects'],['workspace','Notes & links'],['data','DataForge'],['insights','Insights'],['focus','Focus'],['assistant','Assistant'],['automation','Automation'],['templates','Templates'],['trophies','Trophies'],['premium','✦ Plans'],['prefs','Settings']];
 NAV.forEach(([k,l],i)=>$('nav').append(h('a',{href:'#'+k,className:['home','day','tasks','calendar','premium'].includes(k)?'':'extra'},l)));
 $('nav').append(h('button',{className:'more',onclick:()=>{const d=$('dlg');d.replaceChildren(h('form',{method:'dialog'},h('h2',{},'All sections'),NAV.filter(([k])=>!hidden_().has(k)).map(([k,l])=>h('button',{type:'button',onclick:()=>{d.close();location.hash=k}},l)),h('button',{className:'quiet'},'Close')));d.showModal()}},'More'));
 function route(){const v=location.hash.slice(1);view=Object.hasOwn(VIEWS,v)?v:'home';$('q').value='';scrollTo(0,0);render()}
@@ -1100,6 +1100,78 @@ function soundLabel(){$('sound').textContent=muted?'🔇 Muted':'🔊 Sound'}sou
 $('nova').onclick=()=>{if(ready){toast(quip());sfx('nav')}};
 intro();sky();findAI();findAssets();$('add').onclick=()=>ready&&chooser();
 setInterval(()=>{if(ready&&!$('dlg').open&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))render()},60000);
+
+/* ===== BILLING: plans, first-run welcome, shortcuts ===== */
+/* Edit prices and paste your Stripe Payment Links in config.js (site folder). Defaults below are used when config.js is absent. */
+const CFG=Object.assign({plans:{premium:{month:3.99,year:39,links:{month:'',year:''}},pro:{month:7.99,year:79,links:{month:'',year:''}}},portal:'',currency:'USD'},window.VX_CONFIG||{});
+const planNow=()=>cloud&&cloud.plan?cloud.plan():'free';
+const LEVEL={free:0,premium:1,pro:2},can=l=>LEVEL[planNow()]>=LEVEL[l];
+const fmtMoney=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:CFG.currency||'USD',minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}).format(n);
+const SKIES={violet:'Violet (default)',aurora:'Aurora',ember:'Ember',deepsea:'Deep sea'};
+let billing='month';
+const FREE_ITEMS=['Tasks, calendar, notes, projects, habits and goals','Student tools, flashcards and the AI helper','Finance, business tools, invoices and DataForge','Life modes, automations and focus tools','Encrypted on your device, backup and restore','Optional encrypted sync across your devices'];
+const PREMIUM_ITEMS=['Everything in Free','3 extra sky themes: Aurora, Ember and Deep sea','Premium insights: 6-month money trends, spending changes and your most productive weekdays'];
+const PRO_ITEMS=['Everything in Premium','Daily cloud restore points kept for 30 days','Restore your whole account to any day with one tap'];
+function planCard(id,name,desc,items,featured){
+ const cur=planNow(),isCur=cur===id,p=CFG.plans[id],save=p?Math.round((1-p.year/(p.month*12))*100):0;
+ const price=id==='free'?fmtMoney(0):fmtMoney(p[billing])+(billing==='month'?' / month':' / year');
+ let action;
+ if(id==='free')action=h('button',{className:'plan-action',disabled:true},cur==='free'?'Your plan':'Always included');
+ else if(isCur)action=h('div',{},h('button',{className:'plan-action',disabled:true},'Your plan'),' ',CFG.portal?h('button',{onclick:()=>window.open(CFG.portal,'_blank','noopener')},'Manage billing'):null);
+ else{const base=p.links&&p.links[billing];
+  if(!/^https:\/\//.test(base||''))action=h('button',{className:'plan-action',disabled:true},'Not available yet');
+  else if(!cloud||!cloud.on())action=h('button',{className:'plan-action',onclick:()=>{location.hash='prefs';toast('Turn on sync below, then come back to subscribe.')}},'Turn on sync to subscribe');
+  else{const url=cloud.checkout(base);action=url?h('button',{className:'plan-action'+(featured?' primary':''),onclick:()=>window.open(url,'_blank','noopener')},'Choose '+name):h('button',{className:'plan-action',disabled:true},'Preparing\u2026')}}
+ return h('section',{className:'panel plan-card'+(featured?' featured':'')},featured?h('span',{className:'plan-badge'},'MOST POPULAR'):null,h('div',{className:'plan-name'},name),h('div',{className:'plan-price'},price),
+  p&&billing==='year'?h('p',{className:'mut'},'About '+fmtMoney(p.year/12)+' a month, '+save+'% less than paying monthly.'):h('p',{className:'mut'},desc),h('ul',{},items.map(x=>h('li',{},x))),action)}
+VIEWS.premium=()=>{const cur=planNow(),info=cloud&&cloud.planInfo,end=info&&info.period_end?new Date(info.period_end).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+ return[h('section',{className:'panel membership-hero'},h('span',{className:'plan-badge'},'VANTORYX PLANS'),h('h1',{},'Free is complete. Upgrade only if you want more.'),
+   h('p',{},'Nothing you already use is ever locked. Plans add extras on top.'),h('span',{className:'chip',id:'plan-now'},'Your plan: '+cur.toUpperCase()+(cur!=='free'&&end?' \u00b7 renews or ends '+end:'')),' ',
+   h('button',{className:'quiet',onclick:async()=>{if(cloud&&cloud.on()){await cloud.run();toast('Plan status refreshed.')}else toast('Turn on sync in Settings to link a plan.')}},'Refresh status')),
+  h('div',{className:'plan-toggle',role:'group','aria-label':'Billing period'},h('button',{'aria-pressed':billing==='month',onclick:()=>{billing='month';render()}},'Monthly'),h('button',{'aria-pressed':billing==='year',onclick:()=>{billing='year';render()}},'Yearly')),
+  h('div',{className:'grid'},planCard('free','Free','Everything you need to get organized.',FREE_ITEMS,false),planCard('premium','Premium','More insight and personality.',PREMIUM_ITEMS,true),planCard('pro','Pro','Extra protection for your data.',PRO_ITEMS,false)),
+  h('section',{className:'panel'},h('h2',{},'Good to know'),h('ul',{},
+   h('li',{},'Plans are tied to your cloud account, so turn on sync in Settings first. That is how a purchase finds your account on every device.'),
+   h('li',{},'Checkout and card details are handled by Stripe. Vantoryx never sees your card number.'),
+   h('li',{},'Cancel any time from Manage billing. You keep Free forever and your records are never locked or deleted.'),
+   h('li',{},'Prices are in '+(CFG.currency||'USD')+' and may be shown before tax.')),
+   h('p',{className:'legal'},h('a',{href:'privacy.html',target:'_blank',rel:'noopener'},'Privacy'),' \u00b7 ',h('a',{href:'terms.html',target:'_blank',rel:'noopener'},'Terms')))]};
+/* sky themes in Settings */
+const prefsSky=VIEWS.prefs;VIEWS.prefs=()=>{const out=prefsSky(),cur=prefs().sky||'violet',ok=can('premium');
+ out.find(e=>e.classList.contains('grid')).append(h('section',{className:'panel'},h('h2',{},'Sky theme'),h('p',{className:'mut'},ok?'Choose the colors of your sky.':'Violet is free. The other skies are included with Premium.'),
+  h('div',{className:'skies'},Object.entries(SKIES).map(([id,label])=>h('button',{type:'button','aria-pressed':String(cur===id&&(id==='violet'||ok)),onclick:()=>{if(id!=='violet'&&!ok){toast('That sky is part of Premium.');location.hash='premium';return}setPref({sky:id})}},(id!=='violet'&&!ok?'\uD83D\uDD12 ':'')+label)))));return out};
+/* premium insights */
+const insBase=VIEWS.insights;VIEWS.insights=()=>{const out=insBase();
+ if(!can('premium'))return[...out,h('section',{className:'panel'},h('h2',{},'Premium insights'),h('p',{className:'mut'},'Six-month income and spending trends, which categories changed most, and the weekdays you finish the most tasks.'),h('button',{onclick:()=>{location.hash='premium'}},'See Premium'))];
+ const six=months(6),inc=six.map(([k])=>totals(k).i),exp=six.map(([k])=>totals(k).e),cm=six[5][0],pm=six[4][0],cat=m=>{const c={};for(const t of all('tx'))if(t.type==='Expense'&&t.date.startsWith(m)){const k=(t.cat||'Other').trim()||'Other';c[k]=(c[k]||0)+t.amount}return c},a=cat(cm),b=cat(pm);
+ const rows=[...new Set([...Object.keys(a),...Object.keys(b)])].map(k=>[k,a[k]||0,(a[k]||0)-(b[k]||0)]).sort((x,y)=>Math.abs(y[2])-Math.abs(x[2])).slice(0,5);
+ const wk=Array(7).fill(0),since=addDays(today(),-56);for(const t of [...all('task'),...all('hw')])if(t.done&&t.doneAt&&t.doneAt>=since)wk[new Date(t.doneAt+'T12:00').getDay()]++;
+ const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],cur=prefs().cur||'';
+ return[...out,h('div',{className:'grid'},box('Income, last 6 months',chart(six.map(x=>x[1]),inc,v=>cur+' '+v.toFixed(0))),box('Spending, last 6 months',chart(six.map(x=>x[1]),exp,v=>cur+' '+v.toFixed(0))),
+  box('Tasks finished by weekday, last 8 weeks',chart(dn,wk)),
+  box('Spending changes vs last month',rows.length?h('ul',{},rows.map(([k,v,d])=>h('li',{},k+': '+cur+' '+v.toFixed(0)+(d?' ('+(d>0?'+':'\u2212')+Math.abs(d).toFixed(0)+')':'')))):h('p',{className:'mut'},'Add some expenses to see changes.')))]};
+/* first-run welcome */
+let tourShown=false;
+function showTour(){const d=$('dlg');let i=0;
+ const mini=(n,pr,t)=>h('div',{},h('b',{},n),h('span',{className:'mut'},pr),h('p',{className:'mut'},t));
+ const slides=[
+  ()=>[h('h2',{},'Welcome to Vantoryx'),h('p',{},'Tasks, money, school, work and notes in one calm place. It is private, works offline and stays out of your way.')],
+  ()=>[h('h2',{},'Three things to try first'),h('ul',{},h('li',{},'Press + Add (or the N key) to capture a task, an expense or a note.'),h('li',{},'Press / to search everything you have saved.'),h('li',{},'Open Overview and tap Do this now to get a single next step.'))],
+  ()=>[h('h2',{},'Your data stays yours'),h('p',{},'Everything is encrypted on this device. There are no ads and no tracking.'),h('ul',{},h('li',{},'Export a backup any time from Settings.'),h('li',{},'Optional: turn on encrypted sync in Settings to use Vantoryx on all your devices.'))],
+  ()=>[h('h2',{},'Free is complete. Plans add extras.'),h('div',{className:'mini'},mini('Free',fmtMoney(0),'Everything above, forever.'),mini('Premium',fmtMoney(CFG.plans.premium.month)+' / month','Extra sky themes and deeper insights.'),mini('Pro',fmtMoney(CFG.plans.pro.month)+' / month','Everything in Premium plus daily cloud restore points.')),h('p',{className:'mut'},'You can start with Free and upgrade later from the Plans page. Yearly billing costs less.')]];
+ const done=()=>{try{d.close()}catch{}};
+ const draw=()=>{const last=i===slides.length-1;d.replaceChildren(h('form',{method:'dialog',className:'tour',onsubmit:e=>e.preventDefault()},...slides[i](),h('div',{className:'dots'},slides.map((_,k)=>h('i',{className:k===i?'on':''}))),
+   h('div',{className:'nav2'},i?h('button',{type:'button',onclick:()=>{i--;draw()}},'Back'):null,last?h('button',{type:'button',className:'primary',id:'tour-free',onclick:done},'Start with Free'):h('button',{type:'button',className:'primary',id:'tour-next',onclick:()=>{i++;draw()}},'Next'),
+    last?h('button',{type:'button',id:'tour-plans',onclick:()=>{done();location.hash='premium'}},'See plans'):h('button',{type:'button',className:'quiet',onclick:done},'Skip'))))};
+ d.addEventListener('close',()=>{if(!prefs().toured)setPref({toured:true})},{once:true});draw();d.showModal()}
+setInterval(()=>{if(session&&ready&&prefs().life&&!prefs().toured&&!tourShown&&!$('dlg').open&&!$('gate')){tourShown=true;showTour()}},1500);
+/* keyboard shortcuts */
+function showKeys(){const d=$('dlg');d.replaceChildren(h('form',{method:'dialog'},h('h2',{},'Keyboard shortcuts'),h('ul',{},h('li',{},'/  Search everything'),h('li',{},'N  Add something new'),h('li',{},'?  Show this list')),h('button',{className:'primary'},'Close')));d.showModal()}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;if($('dlg').open||$('gate')||!ready)return;
+ if(e.key==='/'){e.preventDefault();$('q').focus()}else if(e.key==='n'||e.key==='N'){e.preventDefault();$('add').click()}else if(e.key==='?'){e.preventDefault();showKeys()}});
+
+document.addEventListener('vx-plan',()=>{try{render()}catch{}});
+
 route();start();
 </script>
 
