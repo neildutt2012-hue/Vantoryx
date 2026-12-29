@@ -259,6 +259,25 @@ dialog::backdrop{background:rgba(6,4,24,.55);backdrop-filter:blur(4px)}
 .clopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 16px;margin:10px 0}.chk{display:flex;gap:6px;align-items:baseline}
 td.chg{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 #cleaner .row,#cleaner-locked .row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:end}
+
+/* logo: intro sequence (mark, then wordmark) and bottom-left corner mark */
+#intro .lock{display:flex;align-items:center;justify-content:center;gap:.04em;font-size:clamp(40px,11vw,128px);line-height:1}
+#intro .mk{display:block;width:1.3em;height:1.3em;margin:-.3em -.28em -.3em -.3em;opacity:0;animation:mkin 1s .15s cubic-bezier(.16,1,.3,1) forwards}
+#intro .mk svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 .25em rgba(124,92,255,.75))}
+@keyframes mkin{from{opacity:0;transform:scale(.5) rotate(-10deg);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+#intro .w{display:block;overflow:hidden;white-space:nowrap;max-width:0;opacity:0;padding:.06em .04em .12em 0;animation:rest 1.3s 1.4s cubic-bezier(.65,0,.2,1) forwards}
+@keyframes rest{from{max-width:0;opacity:0}30%{opacity:1}to{max-width:6.4em;opacity:1}}
+#intro .sub{opacity:0;animation:wordin 1s 2.7s ease forwards}
+@keyframes wordin{from{opacity:0;filter:blur(10px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+#intro.out .mk{opacity:0;transition:opacity .25s}
+#vxlogo{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:20;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -10px rgba(124,92,255,.6);transition:transform .25s,box-shadow .25s}
+#vxlogo svg{width:28px;height:28px}
+#vxlogo:hover{transform:scale(1.1) rotate(-4deg);box-shadow:0 12px 36px -8px rgba(124,92,255,.9)}
+#vxlogo.pop{animation:logopop 1.1s .05s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes logopop{from{opacity:.0;transform:translate(var(--fx,0),var(--fy,0)) scale(var(--fs,3))}15%{opacity:1}to{opacity:1;transform:none}}
+body.opening #vxlogo{visibility:hidden}
+@media print{#vxlogo{display:none}}
+@media(prefers-reduced-motion:reduce){#intro .mk{animation:none;opacity:1}#intro .w{animation:none;max-width:none;opacity:1}#intro .sub{animation:none;opacity:1}#vxlogo.pop{animation:none}}
 </style>
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -649,13 +668,16 @@ function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(
 addEventListener('pointerdown',e=>{wake();if(e.target.closest&&e.target.closest('button,a,input[type=checkbox]')&&!e.target.closest('#intro'))sfx('click')},true);
 addEventListener('hashchange',()=>sfx('nav'));
 
+const VXMARK='<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 512 512"><defs><linearGradient id="ma" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#3b82f6"/></linearGradient><linearGradient id="mb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ee0ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient><filter id="mf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M142 150 L256 372" stroke="url(#ma)" stroke-width="54" filter="url(#mf)" opacity=".7"/><path d="M370 150 L256 372" stroke="url(#mb)" stroke-width="54" filter="url(#mf)" opacity=".7"/><path d="M142 150 L256 372" stroke="url(#ma)" stroke-width="46"/><path d="M370 150 L256 372" stroke="url(#mb)" stroke-width="46" style="mix-blend-mode:screen" opacity=".92"/><circle cx="256" cy="372" r="9" fill="#fff" stroke="none"/></g></svg>';
+function cornerLogo(pop,from){let c=document.getElementById('vxlogo');if(!c){c=h('a',{id:'vxlogo',href:'#home','aria-label':'Vantoryx home',title:'Vantoryx',innerHTML:VXMARK.replace(/id="m([abf])"/g,'id="c$1"').replace(/url\(#m([abf])\)/g,'url(#c$1)')});document.body.append(c)}
+ if(pop){if(from){const r=from.getBoundingClientRect(),d=c.getBoundingClientRect(),sc=Math.max(1,r.width/d.width)*0.9;c.style.setProperty('--fx',(r.left+r.width/2-d.left-d.width/2)+'px');c.style.setProperty('--fy',(r.top+r.height/2-d.top-d.height/2)+'px');c.style.setProperty('--fs',sc)}c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}}
 /* ===== opening sequence ===== */
 function intro(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  let name='';try{name=localStorage.getItem('vantoryx-last')||''}catch{}
- const o=h('div',{id:'intro','aria-hidden':'true'},h('div',{className:'w'},'VANTORYX'),h('p',{className:'sub'},name?'Welcome back, '+name+'.':'Welcome.'));
+ const o=h('div',{id:'intro','aria-hidden':'true'},h('div',{className:'lock'},h('span',{className:'mk',innerHTML:VXMARK}),h('span',{className:'w'},'ANTORYX')),h('p',{className:'sub'},name?'Welcome back, '+name+'.':'Welcome.'));
  document.body.append(o);document.body.classList.add('opening');let done=false;
- const end=()=>{if(done)return;done=true;o.classList.add('out');document.body.classList.remove('opening');setTimeout(()=>o.remove(),1300)};
- o.onclick=end;setTimeout(end,2300);
+ const end=()=>{if(done)return;done=true;cornerLogo(true,o.querySelector('.mk'));o.classList.add('out');document.body.classList.remove('opening');setTimeout(()=>o.remove(),1300)};
+ o.onclick=end;setTimeout(end,4300);
  wake();if(ac&&ac.state==='running')sfx('intro')}
 
 /* ===== fun ===== */
@@ -1422,7 +1444,7 @@ const prefsSky=VIEWS.prefs;VIEWS.prefs=()=>{const out=prefsSky(),cur=skyId(prefs
  const lang=h('section',{className:'panel'},h('h2',{},'Language'),h('p',{className:'mut'},'Choose your language'),LANGPICK(),h('p',{className:'mut'},'Translations are machine-assisted. Tell us if something reads wrong.'));
  grid.append(sec,lang);return out};
 
-route();start();window.__ready=true;(async()=>{try{const c=pickLang();if(c&&c!=='en')await setLang(c,'auto')}catch{}})();
+route();start();cornerLogo();window.__ready=true;(async()=>{try{const c=pickLang();if(c&&c!=='en')await setLang(c,'auto')}catch{}})();
 </script>
 
 </body></html>
