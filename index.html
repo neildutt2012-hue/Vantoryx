@@ -278,8 +278,12 @@ td.chg{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 body.opening #vxlogo{visibility:hidden}
 @media print{#vxlogo{display:none}}
 @media(prefers-reduced-motion:reduce){#intro .mk{animation:none;opacity:1}#intro .w{animation:none;max-width:none;opacity:1}#intro .sub{animation:none;opacity:1}#vxlogo.pop{animation:none}}
+
+.cloudbtn{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;padding:14px 18px;margin:4px 0 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--blue) 14%,transparent));color:inherit;cursor:pointer;box-shadow:0 10px 30px -14px var(--accent)}
+.cloudbtn b{font-size:14px}.cloudbtn span{font-size:12.5px;opacity:.78}
+.cloudbtn:hover{transform:translateY(-1px);border-color:var(--accent)}
 </style>
-</head><body>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#07061a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="Vantoryx: tasks, money, school, work and notes in one private, encrypted place."><script src="config.js"></script></head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="app">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -894,11 +898,11 @@ async function signIn(){
  return new Promise(done=>{
   let creating=!Object.keys(users()).length,cloudMode=false;
   const gate=h('div',{id:'gate'});document.body.append(gate);
-  const drawCloud=()=>{const em=h('input',{id:'c-email',type:'email',required:true,autocomplete:'username'}),pw=h('input',{id:'c-pw',type:'password',required:true,autocomplete:'current-password'}),msg=h('p',{className:'warn',role:'alert'}),btn=h('button',{className:'primary'},'Restore my data');
+  const drawCloud=()=>{const em=h('input',{id:'c-email',type:'email',required:true,autocomplete:'username'}),pw=h('input',{id:'c-pw',type:'password',required:true,autocomplete:'current-password'}),msg=h('p',{className:'warn',role:'alert'}),btn=h('button',{className:'primary'},'Sign in and bring my data');
    gate.replaceChildren(h('form',{onsubmit:async e=>{e.preventDefault();msg.textContent='';btn.disabled=true;
      try{const r=await cloudRestore(em.value,pw.value);try{localStorage.setItem(LAST,r.name)}catch{}const kept=await remember({name:r.id,key:r.key});if(!kept)setTimeout(()=>say('Could not keep you signed in on this device, so you will sign in again next time.'),900);gate.classList.add('out');setTimeout(()=>gate.remove(),700);done({name:r.id,key:r.key,map:r.map})}
      catch(x){btn.disabled=false;msg.textContent=x.message||'Could not restore from the cloud.'}}},
-    h('div',{className:'mark'},'VANTORYX'),h('h1',{},'Restore from the cloud'),h('p',{className:'mut'},'Use the email and cloud password you chose when you turned on sync. This creates an account on this device with the same password.'),
+    h('div',{className:'mark'},'VANTORYX'),h('h1',{},'Sign in with your cloud account'),h('p',{className:'mut'},'Use the email and cloud password you chose when you turned on sync on your other device. Your data is downloaded and decrypted here, and stays in sync afterwards.'),
     h('label',{},'Email',em),h('label',{},'Cloud password',pw),msg,btn,h('button',{type:'button',className:'quiet',onclick:()=>{cloudMode=false;draw()}},'Back')))};
   const draw=()=>{if(cloudMode)return drawCloud();const nobody=!Object.keys(users()).length;let last_='';try{last_=localStorage.getItem(LAST)||''}catch{}
    const user=h('input',{id:'g-user',required:true,maxLength:30,autocomplete:'username',value:creating?'':last_}),pw=h('input',{id:'g-pw',type:'password',required:true,minLength:creating?8:1,autocomplete:creating?'new-password':'current-password'}),
@@ -914,7 +918,7 @@ async function signIn(){
        try{localStorage.setItem(LAST,name)}catch{}
        const kept=stay.checked?await remember({name:id,key}):(await remember(null),true);if(stay.checked&&!kept)setTimeout(()=>say('Could not keep you signed in on this device, so you will sign in again next time.'),900);gate.classList.add('out');setTimeout(()=>gate.remove(),700);done({name:id,key,map})
       }catch(x){btn.disabled=false;msg.textContent=creating?'Could not create the account. This browser may be blocking storage or be out of space.':'Wrong name or password.'}}},
-    h('div',{className:'mark'},'VANTORYX'),h('h1',{},creating?'Create your account':'Welcome back'),
+    h('div',{className:'mark'},'VANTORYX'),h('h1',{},creating?'Create your account':'Welcome back'),h('button',{type:'button',id:'g-cloud',className:'cloudbtn',onclick:()=>{cloudMode=true;draw()}},h('b',{},'Already use Vantoryx on another device?'),h('span',{},'Sign in with your cloud account to bring your data here')),
     h('label',{},'Name',user),h('label',{},creating?'Password (at least 8 characters)':'Password',pw),again?h('label',{},'Type it again',again):null,
     h('label',{className:'check'},stay,'Stay signed in on this device'),
     env.blocked?h('p',{className:'note',role:'alert'},'This browser is blocking storage, so an account made here would vanish. Open this file in Chrome, Edge, Safari or Firefox in a normal window, not a private one or a preview.'):null,
@@ -927,7 +931,6 @@ async function signIn(){
        all_[id]=o.rec;await persistUsers(all_);try{localStorage.setItem(LAST,o.name)}catch{}creating=false;notice='Account restored. Sign in with its password.';draw()}
       catch{msg.textContent='That is not a Vantoryx account file, or it could not be saved here.'}}})),
     creating?h('p',{className:'mut'},'Your account lives only in this browser. A forgotten password cannot be recovered.'):null,
-    h('button',{type:'button',className:'quiet',onclick:()=>{cloudMode=true;draw()}},'Restore from the cloud (new device)'),
     h('button',{type:'button',className:'quiet',onclick:()=>{creating=!creating;draw()}},creating?'I already have an account':'Create another account')));
    };draw()})}
 /* ===== cloud sync (standalone app only; the hosted page has its own private database) ===== */
@@ -1009,12 +1012,11 @@ function makeCloud(commit){
  return C}
 let cloud=null;
 async function cloudRestore(email,pw){const sec=await cloudSecrets(email,pw),a=await sbAuth('login',sec.email,sec.auth);
- if(!a.ok){if(a.status>=500||a.status===429)throw new Error('The cloud is busy. Try again in a minute.');throw new Error('No cloud account matches that email and password.')}
+ if(!a.ok){if(a.status>=500||a.status===429)throw new Error('The cloud is busy. Try again in a minute.');throw new Error('No cloud account matches that email and password. Check both, or turn on sync on your other device first.')}
  let rows;try{rows=await sbRows(a.j.access_token,0)}catch(e){throw new Error(e.code==='setup'?'The cloud database is not set up yet.':'Could not read your cloud data. Check your connection and try again.')}
  const map=new Map();let last=0,skipped=0;for(const row of rows){last=Math.max(last,row.u);if(row.d)continue;try{const o=await openRec(sec.key,row.id,row.data);if(o&&typeof o==='object'){o._u=row.u;map.set(row.id,o)}}catch{skipped++}}
- if(!map.size)throw new Error('That cloud account has no saved data yet. Create an account here first, then turn on sync from Account.');
- const name=sec.email.split('@')[0].slice(0,30)||'me',id=name.toLowerCase(),all_=users();
- if(Object.hasOwn(all_,id))throw new Error('This device already has an account named '+name+'. Sign in to it, then turn on sync from Account.');
+ if(!map.size)throw new Error('That cloud account has no saved data yet. On your other device open Settings, then Account, turn on sync with this same email, wait until it says Synced, then try again here.');
+ const base=sec.email.split('@')[0].slice(0,26)||'me',all_=users();let name=base,n=1;while(Object.hasOwn(all_,name.toLowerCase()))name=base+'-'+(++n);const id=name.toLowerCase();
  if(!map.has('prefs'))map.set('prefs',{k:'prefs',name});
  const salt=rand(16),key=await deriveKey(pw,salt);all_[id]=Object.assign({salt:b64(salt)},await seal(key,map));await persistUsers(all_);
  syncStore.save(id,{email:sec.email,uid:a.j.user&&a.j.user.id,refresh:a.j.refresh_token,last,tomb:{},dirty:{}});await keyDB('readwrite',st=>st.put(sec.key,'sync-'+id));
@@ -1447,4 +1449,4 @@ const prefsSky=VIEWS.prefs;VIEWS.prefs=()=>{const out=prefsSky(),cur=skyId(prefs
 route();start();cornerLogo();window.__ready=true;(async()=>{try{const c=pickLang();if(c&&c!=='en')await setLang(c,'auto')}catch{}})();
 </script>
 
-</body></html>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
